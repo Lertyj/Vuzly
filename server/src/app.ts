@@ -27,7 +27,7 @@ app.use(helmet({ crossOriginResourcePolicy: false })); // Разрешаем о�
 // CORS и парсинг
 app.use(
   cors({
-    origin: CLIENT_URL || "http://localhost:5173",
+    origin: CLIENT_URL,
     credentials: true,
   }),
 );
