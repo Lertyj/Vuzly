@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* =========================================
+   СВЕТЛАЯ ТЕМА (По умолчанию)
+   ========================================= */
+:root {
+  /* --- ФОНЫ --- */
+  --bg-body: #f4f4f5; /* Мягкий светло-серый фон */
+  --bg-surface: #ffffff; /* Белые карточки */
+  --bg-hover: #e4e4e7; /* Серый при наведении */
+  --bg-active: #d4d4d8; /* Темнее для активных элементов */
+
+  /* --- АКЦЕНТЫ --- */
+  --accent: #c4f04d; /* Кислотный лайм (оставляем) */
+  --accent-hover: #b3df3c; /* Чуть темнее для ховера */
+  --accent-text: #1c1c1e; /* Темный текст на лайме */
+
+  --tertiary: #9142c8; /* Фиолетовый */
+  --tertiary-bg: rgba(145, 66, 200, 0.1);
+
+  --danger: #ff7a00; /* Оранжевый */
+  --danger-bg: rgba(255, 122, 0, 0.1);
+
+  /* --- ТЕКСТ --- */
+  --text-primary: #1c1c1e; /* Почти черный (наш брендовый) */
+  --text-secondary: #52525b; /* Темно-серый */
+  --text-tertiary: #a1a1aa; /* Светло-серый */
+  --text-inverse: #ffffff; /* Белый (для текста на темном фоне) */
+
+  /* --- ГРАНИЦЫ --- */
+  --border-color: #e4e4e7;
+  --border-dark: #d4d4d8;
+
+  /* --- РАДИУСЫ --- */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-round: 100px;
+
+  /* --- ТЕНИ (мягкие для светлой темы) --- */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+
+  --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =========================================
+   ТЕМНАЯ ТЕМА (Включается через data-theme="dark")
+   ========================================= */
+[data-theme="dark"] {
+  /* --- ФОНЫ --- */
+  --bg-body: #1c1c1e;
+  --bg-surface: #2c2c2e;
+  --bg-hover: #3a3a3c;
+  --bg-active: #48484a;
+
+  /* --- АКЦЕНТЫ --- */
+  --accent: #c4f04d;
+  --accent-hover: #d4ff5c;
+  --accent-text: #1c1c1e;
+
+  --tertiary: #9142c8;
+  --tertiary-bg: rgba(145, 66, 200, 0.15);
+
+  --danger: #ff7a00;
+  --danger-bg: rgba(255, 122, 0, 0.15);
+
+  /* --- ТЕКСТ --- */
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --text-inverse: #1c1c1e;
+
+  /* --- ГРАНИЦЫ --- */
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-dark: rgba(255, 255, 255, 0.15);
+
+  /* --- ТЕНИ (глубокие для темной темы) --- */
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* =========================================
+   БАЗОВЫЕ СТИЛИ
+   ========================================= */
+body {
+  margin: 0;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background-color: var(--bg-body);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Скроллбар (опционально, для красоты) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-dark);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}

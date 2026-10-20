@@ -1,0 +1,40 @@
+import api from "./axios";
+import { AuthUser } from "./auth";
+
+export interface PublicUser {
+  _id: string;
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  createdAt: string;
+  followersCount: number;
+  followingCount: number;
+  isFollowing: boolean;
+  isMe: boolean;
+}
+
+export const updateMe = async (payload: {
+  name?: string;
+  email?: string;
+  avatarUrl?: string;
+}): Promise<AuthUser> => {
+  const { data } = await api.patch<{ user: AuthUser }>("/users/me", payload);
+  return data.user;
+};
+
+export const getUserProfile = async (id: string): Promise<PublicUser> => {
+  const { data } = await api.get<{ user: PublicUser }>(`/users/${id}`);
+  return data.user;
+};
+
+export const toggleFollow = async (
+  id: string,
+): Promise<{ isFollowing: boolean; followersCount: number }> => {
+  const { data } = await api.post(`/users/${id}/follow`);
+  return data;
+};
+export const searchUsers = async (q: string): Promise<PublicUser[]> => {
+  if (q.trim().length < 2) return [];
+  const { data } = await api.get("/users/search", { params: { q } });
+  return data;
+};

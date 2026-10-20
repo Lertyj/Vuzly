@@ -1,0 +1,157 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg-body);
+}
+
+.form {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface);
+  padding: 40px 32px;
+  border-radius: var(--radius-lg); /* Большое Bento-скругление */
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin: 0 0 32px;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+/* Подписи (Email, Пароль и т.д.) */
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary); /* Светло-серый, хорошо читается */
+  margin-bottom: 8px;
+}
+
+/* Поля ввода */
+.input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  background: var(--bg-body); /* Темный фон для инпута */
+  color: var(--text-primary); /* Белый текст при вводе */
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(196, 240, 77, 0.15);
+}
+
+/* Кнопки Войти / Создать аккаунт */
+.submit {
+  width: 100%;
+  padding: 16px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all var(--transition-fast);
+
+  /* ВОТ ЭТИ СТРОЧКИ ЦЕНТРИРУЮТ ТЕКСТ И ВЫРАВНИВАЮТ ИКОНКИ (если будут) */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.submit:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+/* Текст внизу (Нет аккаунта? Войти) */
+.footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Ссылки (Зарегистрироваться / Войти) */
+.link {
+  color: var(--accent); /* Делаем ссылку лаймовой */
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: color var(--transition-fast);
+}
+
+.link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* Ошибки */
+.error {
+  font-size: 13px;
+  color: var(--danger); /* Оранжевый */
+  margin-top: 6px;
+}
+
+.serverError {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+.title,
+.subtitle,
+.field,
+.submit,
+.footer,
+.serverError {
+  width: 100%;
+  text-align: left;
+}
+.footer {
+  text-align: center;
+}

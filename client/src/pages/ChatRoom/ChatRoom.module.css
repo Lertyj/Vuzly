@@ -1,0 +1,146 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 40px); /* Отступ сверху и снизу */
+  max-width: 800px;
+  margin: 20px auto;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--bg-body);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.backBtn {
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  transition: color var(--transition-fast);
+}
+
+.backBtn:hover {
+  color: var(--accent);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.messages {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--bg-body);
+}
+
+.messageWrapper {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+}
+
+.messageWrapperMe {
+  align-self: flex-end;
+}
+
+.messageWrapperThem {
+  align-self: flex-start;
+}
+
+.bubble {
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.bubbleMe {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-bottom-right-radius: 4px;
+}
+
+.bubbleThem {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-dark);
+  border-bottom-left-radius: 4px;
+}
+
+.time {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  text-align: right;
+}
+
+.timeThem {
+  text-align: left;
+}
+
+.form {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+}
+
+.input {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-body);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.input:focus {
+  border-color: var(--accent);
+}
+
+.sendBtn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.sendBtn:hover {
+  background: var(--accent-hover);
+  transform: scale(1.05);
+}
+
+.sendBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}

@@ -1,0 +1,128 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 100px;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin: 0 0 32px;
+}
+
+.field {
+  margin-bottom: 24px;
+}
+
+/* ВОТ ТУТ ФИКС: Делаем подписи светлыми */
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary); /* Белый цвет */
+  margin-bottom: 8px;
+}
+
+/* Общие стили для инпутов и текстовых полей */
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+  background: var(--bg-surface); /* Темный фон */
+  color: var(--text-primary); /* Белый текст */
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  /* Убираем дефолтные стрелочки и стили браузера */
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(196, 240, 77, 0.15); /* Легкое лаймовое свечение */
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+/* Специфично для выпадающего списка (Категория) */
+.select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  padding-right: 48px;
+}
+
+/* ВОТ ТУТ ФИКС: Кнопка становится лаймовой */
+.submit {
+  width: 100%;
+  padding: 16px;
+  background: var(--accent); /* Яркий лайм */
+  color: var(--accent-text); /* Темный текст */
+  border: none;
+  border-radius: var(--radius-xl);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 16px rgba(196, 240, 77, 0.2);
+}
+
+.submit:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(196, 240, 77, 0.3);
+}
+
+.submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.serverError {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+
+.error {
+  font-size: 13px;
+  color: var(--danger);
+  margin-top: 6px;
+}
