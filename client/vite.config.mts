@@ -41,8 +41,8 @@ export default defineConfig({
       },
     }),
     sentryVitePlugin({
-      org: "твой_ник_в_sentry",
-      project: "имя_проекта_react",
+      org: "vuzly",
+      project: "javascript-react",
       authToken: process.env.SENTRY_AUTH_TOKEN,
     }),
   ],
