@@ -39,6 +39,11 @@ export default defineConfig({
           },
         ],
       },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // 👇 ВОТ ЭТА СТРОКА РЕШАЕТ ПРОБЛЕМУ
+        navigateFallbackDenylist: [/^\/api\//],
+      },
     }),
     sentryVitePlugin({
       org: "vuzly",
