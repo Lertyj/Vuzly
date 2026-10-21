@@ -1,5 +1,11 @@
 import React from "react";
-import { Link, NavLink, Navigate, useNavigate } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Navigate,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import {
   Home,
   Plus,
@@ -22,6 +28,7 @@ const MainLayout: React.FC<Props> = ({ children }) => {
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
   const { theme } = useTheme();
+  const location = useLocation();
   const currentUser = user;
   if (loading) {
     return <div>Загрузка...</div>;
@@ -34,7 +41,7 @@ const MainLayout: React.FC<Props> = ({ children }) => {
     await logout();
     navigate("/login");
   };
-
+  const isChatRoom = /^\/messages\/[^/]+$/.test(location.pathname);
   const initials = currentUser.name
     .split(" ")
     .map((s) => s[0])
@@ -166,85 +173,79 @@ const MainLayout: React.FC<Props> = ({ children }) => {
       </aside>
 
       {/* Контент */}
-      <main className={styles.content}>{children}</main>
+      <main
+        className={`${styles.content} ${isChatRoom ? styles.contentChat : ""}`}
+      >
+        {children}
+      </main>
 
       {/* Bottom nav — мобилка */}
-      <nav className={styles.bottomNav}>
-        <NavLink
-          to="/"
-          end
-          className={({ isActive }) =>
-            `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
-          }
-        >
-          <Home size={22} />
-          Главная
-        </NavLink>
-        <NavLink
-          to="/notifications"
-          className={({ isActive }) =>
-            `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
-          }
-          style={{ position: "relative" }}
-        >
-          <Bell size={22} />
-          {unreadCount > 0 && (
-            <span className={styles.bottomBadge}>
-              {unreadCount > 99 ? "99+" : unreadCount}
-            </span>
+      {!isChatRoom && (
+        <nav className={styles.bottomNav}>
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
+            }
+          >
+            <Home size={22} />
+          </NavLink>
+          <NavLink
+            to="/notifications"
+            className={({ isActive }) =>
+              `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
+            }
+            style={{ position: "relative" }}
+          >
+            <Bell size={22} />
+            {unreadCount > 0 && (
+              <span className={styles.bottomBadge}>
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
+          </NavLink>
+          {user && (
+            <Link
+              to="/create"
+              className={styles.createFab}
+              aria-label="Создать пост"
+            >
+              <Plus size={24} />
+            </Link>
           )}
-          Уведомления
-        </NavLink>
-        {user && (
-          <Link
-            to="/create"
-            className={styles.createFab}
-            aria-label="Создать пост"
-          >
-            <Plus size={24} />
-          </Link>
-        )}
-        <NavLink
-          to="/search"
-          className={({ isActive }) =>
-            `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
-          }
-        >
-          <Search size={22} />
-          Поиск
-        </NavLink>
-        <NavLink
-          to="/messages"
-          className={({ isActive }) =>
-            `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
-          }
-        >
-          <MessageSquare size={22} />
-          Чаты
-        </NavLink>
 
-        {user ? (
           <NavLink
-            to="/profile"
+            to="/messages"
             className={({ isActive }) =>
               `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
             }
           >
-            <User size={22} />
-            Профиль
+            <MessageSquare size={22} />
           </NavLink>
-        ) : (
-          <NavLink
-            to="/login"
-            className={({ isActive }) =>
-              `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
-            }
-          >
-            <LogOut size={22} />
-            Войти
-          </NavLink>
-        )}
-      </nav>
+
+          {user ? (
+            <NavLink
+              to="/profile"
+              className={({ isActive }) =>
+                `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
+              }
+            >
+              <User size={22} />
+            </NavLink>
+          ) : (
+            <NavLink
+              to="/login"
+              className={({ isActive }) =>
+                `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
+              }
+            >
+              <LogOut size={22} />
+              Войти
+            </NavLink>
+          )}
+        </nav>
+      )}
     </div>
   );
 };

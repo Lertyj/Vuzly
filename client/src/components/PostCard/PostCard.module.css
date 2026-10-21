@@ -278,3 +278,48 @@
 .tag:hover {
   background: rgba(59, 130, 246, 0.3); /* Чуть темнее при наведении */
 }
+
+@media (max-width: 480px) {
+  .card {
+    padding: 16px 12px; /* Уменьшили внутренние отступы карточки */
+    border-radius: var(--radius-md);
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .image {
+    height: 180px;
+    margin-bottom: 12px;
+  }
+
+  .description {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  /* Футер: разрешаем перенос, но делаем его аккуратным */
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .footerRight {
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+    padding-top: 12px;
+  }
+
+  /* Скрываем цену на мобилке, если она мешает (или оставляй) */
+  .price {
+    font-size: 16px;
+  }
+
+  /* Уменьшаем кнопки */
+  .actionBtn,
+  .commentsLink {
+    padding: 8px;
+  }
+}

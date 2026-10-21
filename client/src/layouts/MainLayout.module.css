@@ -143,15 +143,14 @@
   padding-bottom: 90px;
   min-width: 0;
 }
-
 .bottomNav {
   display: flex;
   position: fixed;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-  height: 72px;
-  background: rgba(44, 44, 46, 0.9);
+  bottom: 16px; /* Чуть приподняли */
+  left: 12px;
+  right: 12px;
+  height: 64px;
+  background: rgba(28, 28, 30, 0.95);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-xl);
@@ -159,8 +158,13 @@
   align-items: center;
   z-index: 100;
   box-shadow: var(--shadow-lg);
+  padding: 0 8px; /* Внутренний отступ */
 }
-
+.contentChat {
+  padding-bottom: 0 !important;
+  height: 100dvh; /* 100dvh лучше работает на мобилках, чем 100vh */
+  overflow: hidden;
+}
 .bottomItem {
   display: flex;
   flex-direction: column;
@@ -168,8 +172,12 @@
   gap: 4px;
   color: var(--text-tertiary);
   text-decoration: none;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px; /* Чуть уменьшили шрифт */
+  font-weight: 500;
+  flex: 1; /* Растягиваем равномерно */
+  padding: 8px 0;
+  border-radius: var(--radius-md);
+  transition: color var(--transition-fast);
   background: none;
   border: none;
   cursor: pointer;
@@ -258,4 +266,21 @@
   width: 100%;
   height: 100%;
   object-fit: cover; /* Чтобы фото не плющилось */
+}
+@media (max-width: 480px) {
+  .bottomNav {
+    height: 64px;
+    padding: 0 8px;
+  }
+
+  .bottomItem {
+    padding: 6px 8px; /* Уменьшили отступы у иконок */
+    font-size: 10px; /* Чуть меньше текст */
+  }
+
+  .createFab {
+    width: 48px;
+    height: 48px;
+    margin-top: -24px; /* Чуть меньше выпирает */
+  }
 }

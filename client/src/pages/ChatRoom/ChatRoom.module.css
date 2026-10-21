@@ -1,15 +1,11 @@
 .page {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 40px); /* Отступ сверху и снизу */
-  max-width: 800px;
-  margin: 20px auto;
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
+  height: 100%; /* Теперь он будет занимать всю высоту родителя */
+  width: 100%;
+  background: var(--bg-body);
   overflow: hidden;
 }
-
 .header {
   display: flex;
   align-items: center;
@@ -96,9 +92,12 @@
 .form {
   display: flex;
   gap: 12px;
-  padding: 20px;
+  padding: 16px;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-color);
+
+  /* Безопасная зона для iPhone (чтобы инпут не перекрывался полоской снизу) */
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 .input {

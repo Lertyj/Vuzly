@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getConversations, Conversation } from "../../api/chat";
 import { useAuth } from "../../context/AuthContext";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Search } from "lucide-react";
+import styles from "./Messages.module.css";
 
 const Messages = () => {
   const { user } = useAuth();
@@ -20,27 +21,28 @@ const Messages = () => {
     return <div style={{ padding: 40, textAlign: "center" }}>Загрузка...</div>;
 
   return (
-    <div style={{ maxWidth: 640, margin: "0 auto", padding: "24px 16px" }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>
-        Сообщения
-      </h1>
+    <div className={styles.page}>
+      <h1 className={styles.title}>Сообщения</h1>
+
+      {/* Кнопка перехода в поиск людей */}
+      <Link to="/search" className={styles.searchLink}>
+        <Search size={20} color="var(--text-tertiary)" />
+        <span>Поиск людей...</span>
+      </Link>
 
       {conversations.length === 0 ? (
-        <div
-          style={{
-            textAlign: "center",
-            padding: 40,
-            color: "var( --text-tertiary)",
-          }}
-        >
+        <div className={styles.empty}>
           <MessageSquare
             size={48}
             style={{ margin: "0 auto 16px", opacity: 0.3 }}
           />
           <p>У вас пока нет диалогов</p>
+          <p style={{ fontSize: 14, marginTop: 8 }}>
+            Найдите друзей через поиск выше!
+          </p>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className={styles.list}>
           {conversations.map((conv) => {
             const otherUser = conv.participants.find(
               (p) => p._id !== user?._id,
@@ -51,58 +53,18 @@ const Messages = () => {
               <Link
                 key={conv._id}
                 to={`/messages/${conv._id}`}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: 16,
-                  background: "var(--bg-surface)",
-                  borderRadius: 12,
-                  border: "1px solid var(--border-color)",
-                  textDecoration: "none",
-                  color: "inherit",
-                }}
+                className={styles.item}
               >
-                <div
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: "50%",
-                    background: "var(--text-primary)",
-                    color: "var(--bg-surface)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: 700,
-                    overflow: "hidden",
-                  }}
-                >
+                <div className={styles.avatar}>
                   {otherUser.avatarUrl ? (
-                    <img
-                      src={otherUser.avatarUrl}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                      }}
-                    />
+                    <img src={otherUser.avatarUrl} alt={otherUser.name} />
                   ) : (
                     otherUser.name[0]
                   )}
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: 15 }}>
-                    {otherUser.name}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 14,
-                      color: "var( --text-tertiary)",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
+                <div className={styles.info}>
+                  <div className={styles.name}>{otherUser.name}</div>
+                  <div className={styles.lastMessage}>
                     {conv.lastMessage ? conv.lastMessage.text : "Нет сообщений"}
                   </div>
                 </div>

@@ -292,3 +292,59 @@
   transform: translateX(24px); /* Двигаем кругляшок вправо */
   background: var(--accent-text); /* Темный цвет внутри */
 }
+
+/* Кнопка выхода для мобилки */
+.mobileLogoutBtn {
+  display: none; /* Скрыта на ПК */
+  width: 100%;
+  padding: 14px;
+  background: rgba(255, 122, 0, 0.1);
+  color: var(--danger);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all var(--transition-fast);
+}
+
+.mobileLogoutBtn:hover {
+  background: rgba(255, 122, 0, 0.2);
+}
+
+/* Адаптив для карточки профиля */
+@media (max-width: 768px) {
+  .mobileLogoutBtn {
+    display: flex; /* Показываем на мобилке */
+  }
+
+  .header {
+    flex-direction: column; /* Встаем в колонку */
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .info {
+    width: 100%;
+  }
+
+  .name {
+    font-size: 22px;
+    word-break: break-word; /* Чтобы длинные имена переносились */
+  }
+
+  .email {
+    font-size: 14px;
+    word-break: break-all;
+  }
+
+  /* Кнопку "Изменить" выносим на всю ширину или аккуратно ставим */
+  .editBtn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+}

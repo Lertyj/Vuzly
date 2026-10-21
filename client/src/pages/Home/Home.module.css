@@ -253,3 +253,35 @@
   padding: 40px 20px;
   font-size: 16px;
 }
+/* =========================================
+   АДАПТИВ ДЛЯ ТЕЛЕФОНОВ (iPhone SE и др.)
+   ========================================= */
+@media (max-width: 480px) {
+  .page {
+    padding: 16px 12px; /* Уменьшили отступы по бокам */
+  }
+
+  .title {
+    font-size: 28px; /* Чуть меньше заголовок */
+  }
+
+  .subtitle {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .searchBox {
+    padding: 12px 16px; /* Компактнее поиск */
+  }
+
+  .categories {
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .chip {
+    padding: 8px 14px; /* Компактные чипсы */
+    font-size: 13px;
+  }
+}

@@ -7,10 +7,11 @@ import styles from "./Profile.module.css";
 import ImageUploader from "../../components/ImageUploader/ImageUploader";
 import { Link } from "react-router-dom";
 import { Bookmark } from "lucide-react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, LogOut } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import { useNavigate } from "react-router-dom";
 const Profile: React.FC = () => {
-  const { user, login } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? "");
@@ -35,6 +36,7 @@ const Profile: React.FC = () => {
   }, [activeTab]); // <-- зависимость
 
   if (!user) return null;
+  const navigate = useNavigate();
 
   const initials = user.name
     .split(" ")
@@ -42,7 +44,10 @@ const Profile: React.FC = () => {
     .slice(0, 2)
     .join("")
     .toUpperCase();
-
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
   const handleSave = async (ev: React.FormEvent) => {
     ev.preventDefault();
     setMsg(null);
@@ -201,11 +206,6 @@ const Profile: React.FC = () => {
         {/* Переключатель темы */}
         <div className={styles.themeRow}>
           <div className={styles.themeLabelWrap}>
-            {theme === "light" ? (
-              <Sun size={20} color="var(--text-secondary)" />
-            ) : (
-              <Moon size={20} color="var(--text-secondary)" />
-            )}
             <span className={styles.themeLabel}>Тёмная тема</span>
           </div>
 
@@ -217,6 +217,11 @@ const Profile: React.FC = () => {
             <div className={styles.switchCircle} />
           </button>
         </div>
+        {/* Кнопка выхода (видна только на мобилке, на ПК она есть в сайдбаре) */}
+        <button onClick={handleLogout} className={styles.mobileLogoutBtn}>
+          <LogOut size={18} />
+          Выйти из аккаунта
+        </button>
       </div>
 
       <div
