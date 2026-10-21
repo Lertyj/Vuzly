@@ -18,13 +18,29 @@ const Register: React.FC = () => {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const setCookieViaNetlify = async (token: string) => {
+    try {
+      await fetch("/.netlify/functions/set-cookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+    } catch (err) {
+      console.error("Ошибка установки cookie через Netlify", err);
+    }
+  };
+
   const handleGoogleSuccess = async (credentialResponse: any) => {
     try {
       const { data } = await api.post("/auth/google", {
         credential: credentialResponse.credential,
       });
+
+      // Ставим куку через Netlify
+      if (data.token) await setCookieViaNetlify(data.token);
+
       updateUser(data.user);
-      navigate("/"); // Google уже подтвердил почту, кидаем сразу на главную
+      navigate("/");
     } catch (err) {
       setServerError("Не удалось зарегистрироваться через Google");
     }
@@ -46,7 +62,11 @@ const Register: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await register(name, email, password);
+      const res = await register(name, email, password);
+
+      // Если бэкенд вернул токен (на случай, если регистрация без верификации)
+      if (res && res.token) await setCookieViaNetlify(res.token);
+
       navigate("/verify", { state: { email } });
     } catch (err: any) {
       const data = err.response?.data;
@@ -57,7 +77,6 @@ const Register: React.FC = () => {
         });
         setErrors(map);
       } else {
-        // Если сервер вернул 409 (аккаунт уже есть), показываем ошибку
         setServerError(data?.message || "Что-то пошло не так");
       }
     } finally {
@@ -143,9 +162,9 @@ const Register: React.FC = () => {
           <GoogleLogin
             onSuccess={handleGoogleSuccess}
             onError={() => setServerError("Ошибка регистрации через Google")}
-            theme={theme === "dark" ? "filled_black" : "outline"} // <-- Динамическая тема
+            theme={theme === "dark" ? "filled_black" : "outline"}
             shape="pill"
-            text="signup_with" // <-- Текст "Зарегистрироваться с Google"
+            text="signup_with"
           />
         </div>
 

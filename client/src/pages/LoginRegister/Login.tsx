@@ -4,10 +4,10 @@ import { GoogleLogin } from "@react-oauth/google";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
-import styles from "./Register.module.css"; // Используем стили от Register, как было у тебя
+import styles from "./Register.module.css";
 
 const Login: React.FC = () => {
-  const { login, updateUser } = useAuth(); // Объединили
+  const { login, updateUser } = useAuth();
   const navigate = useNavigate();
   const { theme } = useTheme();
 
@@ -16,11 +16,28 @@ const Login: React.FC = () => {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // Вспомогательная функция для установки куки через Netlify
+  const setCookieViaNetlify = async (token: string) => {
+    try {
+      await fetch("/.netlify/functions/set-cookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+    } catch (err) {
+      console.error("Ошибка установки cookie через Netlify", err);
+    }
+  };
+
   const handleGoogleSuccess = async (credentialResponse: any) => {
     try {
       const { data } = await api.post("/auth/google", {
         credential: credentialResponse.credential,
       });
+
+      // Если бэкенд вернул токен, ставим куку через Netlify
+      if (data.token) await setCookieViaNetlify(data.token);
+
       updateUser(data.user);
       navigate("/");
     } catch (err) {
@@ -33,7 +50,11 @@ const Login: React.FC = () => {
     setServerError("");
     setSubmitting(true);
     try {
-      await login(email, password);
+      const res = await login(email, password);
+
+      // Ставим куку через Netlify
+      if (res && res.token) await setCookieViaNetlify(res.token);
+
       navigate("/");
     } catch (err: any) {
       const data = err.response?.data;
@@ -110,7 +131,7 @@ const Login: React.FC = () => {
           <GoogleLogin
             onSuccess={handleGoogleSuccess}
             onError={() => setServerError("Ошибка входа через Google")}
-            theme={theme === "dark" ? "filled_black" : "outline"} // <-- Динамическая тема
+            theme={theme === "dark" ? "filled_black" : "outline"}
             shape="pill"
             text="continue_with"
           />

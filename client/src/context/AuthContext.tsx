@@ -5,8 +5,9 @@ import { AuthUser } from "../api/auth";
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<any>;
+  register: (name: string, email: string, password: string) => Promise<any>;
+
   logout: () => Promise<void>;
   updateUser: (user: AuthUser) => void;
 }
@@ -28,13 +29,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const login = async (email: string, password: string) => {
-    const { user } = await authApi.login({ email, password });
-    setUser(user);
+    const data = await authApi.login({ email, password });
+    setUser(data.user);
+    return data; // <-- Возвращаем весь ответ (включая token)
   };
 
   const register = async (name: string, email: string, password: string) => {
-    const { user } = await authApi.register({ name, email, password });
-    setUser(user);
+    const data = await authApi.register({ name, email, password });
+    // Не ставим юзера сразу, так как нужно подтверждение почты, просто возвращаем data
+    return data;
   };
 
   const logout = async () => {

@@ -10,6 +10,7 @@ export interface AuthUser {
 
 export interface AuthResponse {
   user: AuthUser;
+  token?: string;
 }
 
 export const register = async (payload: {
@@ -35,7 +36,7 @@ export const verify = async (payload: {
 export const login = async (payload: {
   email: string;
   password: string;
-}): Promise<AuthResponse> => {
+}): Promise<AuthResponse & { token?: string }> => {
   const { data } = await api.post("/auth/login", payload);
   return data;
 };
