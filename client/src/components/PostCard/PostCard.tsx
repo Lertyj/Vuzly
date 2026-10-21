@@ -17,7 +17,6 @@ import {
 import { toggleSaved } from "../../api/saved";
 import { useAuth } from "../../context/AuthContext";
 import EditPostModal from "../EditPostModal/EditPostModal";
-
 import styles from "./PostCard.module.css";
 
 type Props = {
@@ -42,16 +41,16 @@ const PostCard: React.FC<Props> = ({
 }) => {
   const { user } = useAuth();
 
-  // Состояния для лайков
   const [likesCount, setLikesCount] = useState(post.likesCount);
   const [isLiked, setIsLiked] = useState(post.isLiked);
   const [likeLoading, setLikeLoading] = useState(false);
 
-  // Состояния для закладок
   const [isSaved, setIsSaved] = useState(post.isSaved || false);
-  const [saveLoading, setSaveLoading] = useState(false); // <-- ВОТ ОНО, НАШ СТЕЙТ
+  const [saveLoading, setSaveLoading] = useState(false);
 
-  // Состояния для комментариев и меню
+  // Добавили стейт для репоста
+  const [isReposted, setIsReposted] = useState(post.isReposted || false);
+
   const [commentsCount] = useState(post.commentsCount ?? 0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -59,12 +58,10 @@ const PostCard: React.FC<Props> = ({
 
   const isAuthor = user?._id === post.author?._id;
 
-  // Закрытие меню по клику вне
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node))
         setMenuOpen(false);
-      }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -90,22 +87,15 @@ const PostCard: React.FC<Props> = ({
     try {
       const data = await toggleSaved(post._id);
       setIsSaved(data.isSaved);
-
-      if (onSaveToggle) {
-        onSaveToggle(post._id, data.isSaved);
-      }
+      if (onSaveToggle) onSaveToggle(post._id, data.isSaved);
     } catch (err: any) {
       console.error(err);
-      alert(
-        err.response?.data?.message || "Не удалось изменить статус закладки",
-      );
     } finally {
       setSaveLoading(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Удалить пост?")) return;
     try {
       await deletePost(post._id);
       onDelete?.(post._id);
@@ -114,17 +104,47 @@ const PostCard: React.FC<Props> = ({
     }
     setMenuOpen(false);
   };
+
   const handleRepost = async () => {
     if (!user) return;
     try {
-      await repostPost(post._id);
+      // Если это уже репост, то репостим оригинал
+      const targetId = post.originalPost ? post.originalPost._id : post._id;
+      const data = await repostPost(targetId);
+      setIsReposted(data.isReposted);
     } catch (err: any) {
-      alert(err.response?.data?.message || "Не удалось сделать репост");
+      console.error(err);
     }
   };
+
   return (
     <>
       <div className={styles.card}>
+        {post.originalPost && (
+          <div
+            style={{
+              fontSize: 13,
+              color: "var(--text-secondary)",
+              marginBottom: 12,
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            <Repeat size={14} /> Репост от{" "}
+            <Link
+              to={`/profile/${post.originalPost.author._id}`}
+              style={{
+                fontWeight: 600,
+                color: "var(--text-primary)",
+                textDecoration: "none",
+              }}
+            >
+              {post.originalPost.author.name}
+            </Link>
+          </div>
+        )}
+
         <div className={styles.header}>
           <Link to={`/post/${post._id}`} className={styles.titleLink}>
             <h3 className={styles.title}>{post.title}</h3>
@@ -181,6 +201,8 @@ const PostCard: React.FC<Props> = ({
         )}
 
         <p className={styles.description}>{post.description}</p>
+
+        {/* Теги */}
         {post.tags && post.tags.length > 0 && (
           <div
             style={{
@@ -191,28 +213,13 @@ const PostCard: React.FC<Props> = ({
             }}
           >
             {post.tags.map((tag) => (
-              <Link
-                key={tag}
-                to={`/?tag=${tag}`}
-                style={{ textDecoration: "none" }}
-              >
-                <span
-                  style={{
-                    fontSize: 12,
-                    color: "#1d4ed8",
-                    background: "#eff6ff",
-                    padding: "2px 8px",
-                    borderRadius: 12,
-                    fontWeight: 500,
-                    display: "inline-block",
-                  }}
-                >
-                  #{tag}
-                </span>
+              <Link key={tag} to={`/?tag=${tag}`} className={styles.tag}>
+                #{tag}
               </Link>
             ))}
           </div>
         )}
+
         <div className={styles.footer}>
           <Link
             to={`/profile/${post.author?._id}`}
@@ -236,20 +243,22 @@ const PostCard: React.FC<Props> = ({
             {post.price ? (
               <span className={styles.price}>{post.price} ₽</span>
             ) : null}
+
+            {/* Кнопка Репост */}
             <button
-              className={styles.actionBtn}
+              className={`${styles.actionBtn} ${isReposted ? styles.repostBtnActive : ""}`}
               onClick={handleRepost}
               disabled={!user}
               title={user ? "Сделать репост" : "Войдите, чтобы сделать репост"}
             >
               <Repeat size={18} />
             </button>
+
             <Link to={`/post/${post._id}`} className={styles.commentsLink}>
               <MessageCircle size={18} />
               <span>{commentsCount}</span>
             </Link>
 
-            {/* Кнопка Сохранить */}
             <button
               className={`${styles.actionBtn} ${isSaved ? styles.saveBtnActive : ""}`}
               onClick={handleSave}
@@ -258,27 +267,7 @@ const PostCard: React.FC<Props> = ({
             >
               <Bookmark size={18} fill={isSaved ? "currentColor" : "none"} />
             </button>
-            {post.originalPost && (
-              <div
-                style={{
-                  fontSize: 13,
-                  color: "var( --text-secondary)",
-                  marginBottom: 8,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <Repeat size={14} /> Репост от{" "}
-                <Link
-                  to={`/profile/${post.originalPost.author._id}`}
-                  style={{ fontWeight: 600, color: "var(--text-primary)" }}
-                >
-                  {post.originalPost.author.name}
-                </Link>
-              </div>
-            )}
-            {/* Кнопка Лайк */}
+
             <button
               className={`${styles.actionBtn} ${isLiked ? styles.likeBtnActive : ""}`}
               onClick={handleLike}

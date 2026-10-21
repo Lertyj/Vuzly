@@ -251,3 +251,30 @@
 .menuItemDanger {
   color: var(--danger);
 }
+
+/* Активный репост (фиолетовый) */
+.repostBtnActive {
+  color: var(--tertiary);
+  background: var(--tertiary-bg);
+}
+
+.repostBtnActive:hover {
+  background: rgba(145, 66, 200, 0.25);
+}
+
+/* Теги (синеватый стиль) */
+.tag {
+  font-size: 12px;
+  color: #60a5fa; /* Светло-синий текст */
+  background: rgba(59, 130, 246, 0.15); /* Полупрозрачный синий фон */
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  display: inline-block;
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+
+.tag:hover {
+  background: rgba(59, 130, 246, 0.3); /* Чуть темнее при наведении */
+}

@@ -16,27 +16,34 @@ import { logAction } from "../utils/logger";
 
 const router = Router();
 
-// Поля, которые мы вытаскиваем из базы для отрисовки карточки.
-// Это экономит память сервера, так как мы не тянем массивы подписчиков и прочее.
 const POST_FIELDS =
   "title description category price imageUrl tags author likes commentsCount originalPost createdAt";
 
-// -------- Хелперы --------
 const serializePost = (
   post: any,
   currentUserId?: string,
   savedPosts?: string[],
+  repostedOriginalIds?: string[],
 ) => {
   const obj = post.toObject ? post.toObject() : post;
   const likes: string[] = (obj.likes || []).map((id: any) => id.toString());
   const isSaved = savedPosts ? savedPosts.includes(obj._id.toString()) : false;
 
+  // Проверяем, репостил ли текущий юзер этот пост
+  const originalId = obj.originalPost
+    ? (obj.originalPost._id || obj.originalPost).toString()
+    : obj._id.toString();
+  const isReposted = repostedOriginalIds
+    ? repostedOriginalIds.includes(originalId)
+    : false;
+
   return {
     ...obj,
-    likes: undefined, // Не отправляем массив ID лайкнувших на фронт (там не нужен)
+    likes: undefined,
     likesCount: likes.length,
     isLiked: currentUserId ? likes.includes(currentUserId) : false,
     isSaved,
+    isReposted,
   };
 };
 
@@ -45,23 +52,18 @@ const buildFilter = (
   base: Record<string, any> = {},
 ) => {
   const filter: Record<string, any> = { ...base };
-
   if (query.category && query.category !== "all")
     filter.category = query.category;
-
   if (query.search && typeof query.search === "string" && query.search.trim()) {
     const rx = new RegExp(query.search.trim(), "i");
     filter.$or = [{ title: rx }, { description: rx }];
   }
-
   if (query.tag) filter.tags = query.tag;
-
   if (query.minPrice || query.maxPrice) {
     filter.price = {};
     if (query.minPrice) filter.price.$gte = Number(query.minPrice);
     if (query.maxPrice) filter.price.$lte = Number(query.maxPrice);
   }
-
   return filter;
 };
 
@@ -72,9 +74,19 @@ const buildSort = (sort?: string): Record<string, 1 | -1> => {
   return { createdAt: -1 };
 };
 
-// -------- РОУТЫ ПОЛУЧЕНИЯ --------
+// Хелпер для получения массива ID постов, которые репостнул текущий юзер
+const getRepostedIds = async (userId?: string) => {
+  if (!userId) return [];
+  const reposts = await Post.find({
+    author: userId,
+    originalPost: { $ne: null },
+  })
+    .select("originalPost")
+    .lean();
+  return reposts.map((r) => r.originalPost!.toString());
+};
 
-// GET /api/posts (главная лента)
+// GET /api/posts
 router.get("/", optionalAuth, async (req: Request, res: Response) => {
   try {
     const page = parseInt(req.query.page as string) || 1;
@@ -96,13 +108,13 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
     }
 
     if (!rawPosts.length) {
-      const filter = buildFilter(req.query, { originalPost: null }); // Только оригинальные посты
+      const filter = buildFilter(req.query, { originalPost: null });
       const [foundPosts, count] = await Promise.all([
         Post.find(filter)
           .sort(buildSort(req.query.sort as string))
           .skip(skip)
           .limit(limit)
-          .select(POST_FIELDS) // <-- Оптимизация
+          .select(POST_FIELDS)
           .lean()
           .populate("author", "name email avatarUrl")
           .populate({
@@ -111,7 +123,6 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
           }),
         Post.countDocuments(filter),
       ]);
-
       rawPosts = foundPosts;
       totalCount = count;
       if (isFirstPage)
@@ -121,9 +132,12 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
     const userId = req.user?._id.toString();
     const savedPosts =
       req.user?.savedPosts?.map((id: any) => id.toString()) || [];
+    const repostedIds = await getRepostedIds(userId);
 
     res.json({
-      posts: rawPosts.map((p) => serializePost(p, userId, savedPosts)),
+      posts: rawPosts.map((p) =>
+        serializePost(p, userId, savedPosts, repostedIds),
+      ),
       total: totalCount,
       page,
       totalPages: Math.ceil(totalCount / limit),
@@ -134,7 +148,7 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/posts/recommended (умная лента)
+// GET /api/posts/recommended
 router.get(
   "/recommended",
   optionalAuth,
@@ -147,7 +161,7 @@ router.get(
         rawPosts = await Post.find({ originalPost: null })
           .sort({ likesCount: -1, commentsCount: -1, createdAt: -1 })
           .limit(20)
-          .select(POST_FIELDS) // <-- Оптимизация
+          .select(POST_FIELDS)
           .lean()
           .populate("author", "name email avatarUrl")
           .populate({
@@ -160,9 +174,12 @@ router.get(
       const userId = req.user?._id.toString();
       const savedPosts =
         req.user?.savedPosts?.map((id: any) => id.toString()) || [];
+      const repostedIds = await getRepostedIds(userId);
 
       res.json({
-        posts: rawPosts.map((p) => serializePost(p, userId, savedPosts)),
+        posts: rawPosts.map((p) =>
+          serializePost(p, userId, savedPosts, repostedIds),
+        ),
         hasMore: false,
       });
     } catch (err) {
@@ -193,7 +210,10 @@ router.get("/mine", requireAuth, async (req: Request, res: Response) => {
     const userId = req.user!._id.toString();
     const savedPosts =
       req.user!.savedPosts?.map((id: any) => id.toString()) || [];
-    res.json(posts.map((p) => serializePost(p, userId, savedPosts)));
+    const repostedIds = await getRepostedIds(userId);
+    res.json(
+      posts.map((p) => serializePost(p, userId, savedPosts, repostedIds)),
+    );
   } catch (err) {
     res.status(500).json({ message: (err as Error).message });
   }
@@ -231,9 +251,12 @@ router.get("/following", requireAuth, async (req: Request, res: Response) => {
     const userId = req.user!._id.toString();
     const savedPosts =
       req.user!.savedPosts?.map((id: any) => id.toString()) || [];
+    const repostedIds = await getRepostedIds(userId);
 
     res.json({
-      posts: posts.map((p) => serializePost(p, userId, savedPosts)),
+      posts: posts.map((p) =>
+        serializePost(p, userId, savedPosts, repostedIds),
+      ),
       total: totalCount,
       page,
       totalPages: Math.ceil(totalCount / limit),
@@ -252,7 +275,6 @@ router.get(
     try {
       const userIdParam = req.params.userId as string;
       const type = req.query.type === "reposts" ? "reposts" : "posts";
-
       const filter =
         type === "reposts"
           ? { author: userIdParam, originalPost: { $ne: null } }
@@ -277,14 +299,17 @@ router.get(
       const userId = req.user?._id.toString();
       const savedPosts =
         req.user?.savedPosts?.map((id: any) => id.toString()) || [];
-      res.json(rawPosts.map((p) => serializePost(p, userId, savedPosts)));
+      const repostedIds = await getRepostedIds(userId);
+      res.json(
+        rawPosts.map((p) => serializePost(p, userId, savedPosts, repostedIds)),
+      );
     } catch (err) {
       res.status(500).json({ message: (err as Error).message });
     }
   },
 );
 
-// GET /api/posts/:id (один пост)
+// GET /api/posts/:id
 router.get("/:id", optionalAuth, async (req: Request, res: Response) => {
   try {
     const postId = req.params.id as string;
@@ -307,13 +332,12 @@ router.get("/:id", optionalAuth, async (req: Request, res: Response) => {
     const userId = req.user?._id.toString();
     const savedPosts =
       req.user?.savedPosts?.map((id: any) => id.toString()) || [];
-    res.json(serializePost(rawPost, userId, savedPosts));
+    const repostedIds = await getRepostedIds(userId);
+    res.json(serializePost(rawPost, userId, savedPosts, repostedIds));
   } catch (err) {
     res.status(500).json({ message: (err as Error).message });
   }
 });
-
-// -------- СОЗДАНИЕ И ИЗМЕНЕНИЕ --------
 
 // POST /api/posts
 router.post(
@@ -342,30 +366,30 @@ router.post(
   },
 );
 
-// POST /api/posts/:id/repost
+// POST /api/posts/:id/repost (ТЕПЕРЬ Toggle)
 router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
   try {
     const original = await Post.findById(req.params.id);
     if (!original) return res.status(404).json({ message: "Пост не найден" });
 
-    // Нельзя репостить репост
     if (original.originalPost) {
       return res.status(400).json({ message: "Нельзя репостить репост" });
     }
 
-    // Проверяем, не делал ли юзер уже репост этого поста
     const existingRepost = await Post.findOne({
       author: req.user!._id,
       originalPost: original._id,
     });
 
     if (existingRepost) {
-      return res
-        .status(400)
-        .json({ message: "Вы уже сделали репост этого поста" });
+      // Если репост уже есть — удаляем его
+      await existingRepost.deleteOne();
+      invalidatePostsCache();
+      return res.json({ isReposted: false });
     }
 
-    const repost = await Post.create({
+    // Если нет — создаем
+    await Post.create({
       title: original.title,
       description: original.description,
       category: original.category,
@@ -377,7 +401,7 @@ router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
     });
 
     invalidatePostsCache();
-    res.status(201).json(repost);
+    res.json({ isReposted: true });
   } catch (err) {
     res.status(500).json({ message: (err as Error).message });
   }
@@ -431,8 +455,6 @@ router.delete("/:id", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-// -------- ЛАЙКИ И КОММЕНТАРИИ --------
-
 // POST /api/posts/:id/like
 router.post("/:id/like", requireAuth, async (req: Request, res: Response) => {
   try {
@@ -459,7 +481,6 @@ router.post("/:id/like", requireAuth, async (req: Request, res: Response) => {
         post: post._id,
       });
     }
-
     await post.save();
     invalidatePostsCache();
     res.json({ likesCount: post.likesCount, isLiked: !alreadyLiked });
@@ -514,7 +535,6 @@ router.post(
         author: req.user!._id,
         text: req.body.text,
       });
-
       await Post.findByIdAndUpdate(post._id, { $inc: { commentsCount: 1 } });
       await createNotification({
         recipient: post.author,

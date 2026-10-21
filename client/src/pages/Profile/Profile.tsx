@@ -81,16 +81,6 @@ const Profile: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm("Удалить этот пост?")) return;
-    try {
-      await deletePost(id);
-      setPosts((prev) => prev.filter((p) => p._id !== id));
-    } catch (err) {
-      alert("Не удалось удалить");
-    }
-  };
-
   const handleCancel = () => {
     setName(user.name);
     setEmail(user.email);
@@ -283,27 +273,13 @@ const Profile: React.FC = () => {
 
       {!loadingPosts &&
         posts.map((p) => (
-          <div key={p._id} style={{ position: "relative" }}>
-            <PostCard post={p} />
-            <button
-              onClick={() => handleDelete(p._id)}
-              style={{
-                position: "absolute",
-                top: 12,
-                right: 12,
-                background: "#fee2e2",
-                color: "#991b1b",
-                border: "none",
-                borderRadius: 8,
-                padding: "6px 10px",
-                cursor: "pointer",
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
-              Удалить
-            </button>
-          </div>
+          <PostCard
+            key={p._id}
+            post={p}
+            onDelete={(id) =>
+              setPosts((prev) => prev.filter((post) => post._id !== id))
+            } // <--- И ВОТ ЭТО
+          />
         ))}
     </div>
   );

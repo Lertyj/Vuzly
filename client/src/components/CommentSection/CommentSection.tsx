@@ -63,7 +63,6 @@ const CommentSection: React.FC<Props> = ({ postId, onCountChange }) => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Удалить комментарий?")) return;
     try {
       await deleteComment(id);
       const next = comments.filter((c) => c._id !== id);

@@ -187,7 +187,15 @@ const UserProfile: React.FC = () => {
           Пользователь пока ничего не публиковал
         </div>
       ) : (
-        posts.map((p) => <PostCard key={p._id} post={p} />)
+        posts.map((p) => (
+          <PostCard
+            key={p._id}
+            post={p}
+            onDelete={(id) =>
+              setPosts((prev) => prev.filter((post) => post._id !== id))
+            } // <--- И ТУТ
+          />
+        ))
       )}
     </div>
   );

@@ -223,7 +223,16 @@ const Home: React.FC = () => {
         </div>
       )}
 
-      {!loading && posts.map((post) => <PostCard key={post._id} post={post} />)}
+      {!loading &&
+        posts.map((post) => (
+          <PostCard
+            key={post._id}
+            post={post}
+            onDelete={(id) =>
+              setPosts((prev) => prev.filter((p) => p._id !== id))
+            } // <--- ВОТ ЭТО
+          />
+        ))}
       {!loading && hasMore && (
         <button
           onClick={loadMore}

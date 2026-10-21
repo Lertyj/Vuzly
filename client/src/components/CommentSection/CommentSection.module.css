@@ -1,38 +1,38 @@
 .wrapper {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #f0f0f0;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
 }
 
 .title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   color: var(--text-primary);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .item {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
 .avatar {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--text-primary);
-  color: var(--bg-surface);
+  background: var(--tertiary); /* Фиолетовый, как в профиле */
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   flex-shrink: 0;
   overflow: hidden;
@@ -48,35 +48,39 @@
 .body {
   flex: 1;
   min-width: 0;
+  background: var(--bg-body); /* Легкий фон для блока комментария */
+  padding: 12px 16px;
+  border-radius: 0 16px 16px 16px; /* Красивое Bento-скругление */
+  border: 1px solid var(--border-color);
 }
 
 .head {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
   text-decoration: none;
 }
 
 .name:hover {
-  text-decoration: underline;
+  color: var(--accent);
 }
 
 .time {
-  font-size: 11px;
-  color: #999;
+  font-size: 12px;
+  color: var(--text-tertiary);
 }
 
 .text {
   font-size: 14px;
   line-height: 1.5;
-  color: #333;
+  color: var(--text-secondary); /* Светло-серый, чтобы было видно! */
   margin: 0;
   word-break: break-word;
 }
@@ -85,74 +89,101 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #999;
+  color: var(--text-tertiary);
   font-size: 12px;
   padding: 2px 6px;
   border-radius: 6px;
-  margin-left: 8px;
+  margin-left: auto; /* Прижимаем кнопку удаления к правому краю */
 }
 
 .deleteBtn:hover {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .form {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   align-items: flex-end;
 }
 
 .input {
   flex: 1;
-  min-height: 40px;
+  min-height: 48px;
   max-height: 120px;
-  padding: 10px 12px;
+  padding: 12px 16px;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
   font-size: 14px;
   font-family: inherit;
   resize: vertical;
   outline: none;
+  background: var(--bg-body); /* Темный фон инпута */
+  color: var(--text-primary); /* Белый текст при вводе */
+  transition: border-color var(--transition-fast);
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
 }
 
 .input:focus {
-  border-color: var(--text-primary);
+  border-color: var(--accent);
 }
 
 .submit {
-  padding: 10px 16px;
-  background: var(--text-primary);
-  color: var(--bg-surface);
+  padding: 0 24px;
+  height: 48px;
+  background: var(--accent);
+  color: var(--accent-text);
   border: none;
   border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
+  transition: all var(--transition-fast);
+  /* Добавляем легкое свечение для яркости */
+  box-shadow: 0 4px 15px rgba(196, 240, 77, 0.2);
 }
 
+.submit:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  /* Усиливаем свечение при наведении */
+  box-shadow: 0 6px 20px rgba(196, 240, 77, 0.4);
+}
+
+/* Когда поле пустое (кнопка неактивна) - делаем её серой, а не прозрачной */
 .submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  background: var(--bg-active);
+  color: var(--text-tertiary);
+  box-shadow: none;
+  cursor: default;
+  transform: none;
 }
 
 .login {
   text-align: center;
-  font-size: 13px;
-  color: var(--text-tertiary);
-  padding: 12px;
-  background: #fafafa;
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding: 16px;
+  background: var(--bg-body);
   border-radius: var(--radius-md);
+  border: 1px dashed var(--border-dark);
 }
 
 .login a {
-  color: #1d4ed8;
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
 }
 
+.login a:hover {
+  text-decoration: underline;
+}
+
 .empty {
-  font-size: 13px;
-  color: #999;
+  font-size: 14px;
+  color: var(--text-tertiary);
   padding: 12px 0;
 }

@@ -20,6 +20,7 @@ export interface Post {
   likesCount: number;
   isLiked: boolean;
   isSaved?: boolean;
+  isReposted?: boolean; // <--- ВОТ ЭТА СТРОКА
   commentsCount: number;
   tags?: string[];
   originalPost?: Post | null;
@@ -145,7 +146,9 @@ export const getRecommendedPosts = async (): Promise<PostsResponse> => {
   const { data } = await api.get("/posts/recommended");
   return data;
 };
-export const repostPost = async (id: string): Promise<Post> => {
+export const repostPost = async (
+  id: string,
+): Promise<{ isReposted: boolean }> => {
   const { data } = await api.post(`/posts/${id}/repost`);
   return data;
 };
