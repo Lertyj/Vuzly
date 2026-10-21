@@ -19,16 +19,12 @@ export const initSocket = (httpServer: HttpServer) => {
     try {
       const rawCookie = socket.handshake.headers.cookie;
       if (!rawCookie) return next(new Error("Нет куки"));
-
       const parsed = cookie.parse(rawCookie);
       const token = parsed[process.env.COOKIE_NAME || "studhub_token"];
       if (!token) return next(new Error("Нет токена"));
-
       const payload = verifyToken(token);
       const user = await User.findById(payload.userId);
       if (!user) return next(new Error("Пользователь не найден"));
-
-      // Сохраняем ID пользователя прямо в сокет
       socket.data.userId = user._id.toString();
       next();
     } catch (err) {
@@ -37,13 +33,8 @@ export const initSocket = (httpServer: HttpServer) => {
   });
 
   io.on("connection", (socket) => {
-    socket.on("error", (error) => {
-      Sentry.captureException(error);
-    });
     const userId = socket.data.userId;
-
     socket.join(userId);
-
     socket.on("disconnect", () => {});
   });
 

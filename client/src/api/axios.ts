@@ -10,7 +10,6 @@ const api = axios.create({
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Если сервер упал (500) или запрос не дошел (Network Error)
     if (!error.response || error.response.status >= 500) {
       Sentry.captureException(error, {
         extra: {

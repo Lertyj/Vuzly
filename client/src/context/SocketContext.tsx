@@ -16,8 +16,6 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
       setSocket(null);
       return;
     }
-    const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-
     // Подключаемся к бэкенду (замени на свой URL при деплое)
     const newSocket = io("/", {
       withCredentials: true,
