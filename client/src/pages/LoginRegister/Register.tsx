@@ -9,7 +9,7 @@ const Register: React.FC = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
   const { theme } = useTheme();
-
+  const [username, setUsername] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,6 +22,10 @@ const Register: React.FC = () => {
     if (name.trim().length < 2) e.name = "Имя минимум 2 символа";
     if (!/^\S+@\S+\.\S+$/.test(email)) e.email = "Некорректный email";
     if (password.length < 6) e.password = "Пароль минимум 6 символов";
+    if (username.trim().length < 3) e.username = "Ник минимум 3 символа";
+    if (!/^[a-zA-Z0-9_]+$/.test(username))
+      e.username = "Только латиница, цифры и _";
+
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -33,7 +37,7 @@ const Register: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await register(name, email, password);
+      await register(name, username, email, password);
       navigate("/verify", { state: { email } });
     } catch (err: any) {
       const data = err.response?.data;
@@ -73,6 +77,18 @@ const Register: React.FC = () => {
             placeholder="Как тебя зовут?"
           />
           {errors.name && <div className={styles.error}>{errors.name}</div>}
+        </div>
+        <div className={styles.field}>
+          <label className={styles.label}>Никнейм (на латинице)</label>
+          <input
+            className={styles.input}
+            value={username}
+            onChange={(e) => setUsername(e.target.value.toLowerCase())}
+            placeholder="alex_123"
+          />
+          {errors.username && (
+            <div className={styles.error}>{errors.username}</div>
+          )}
         </div>
 
         <div className={styles.field}>

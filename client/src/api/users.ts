@@ -11,11 +11,13 @@ export interface PublicUser {
   followingCount: number;
   isFollowing: boolean;
   isMe: boolean;
+  username: string;
 }
 
 export const updateMe = async (payload: {
   name?: string;
   email?: string;
+  username?: string; // <--- ВОТ ЭТА СТРОКА
   avatarUrl?: string;
 }): Promise<AuthUser> => {
   const { data } = await api.patch<{ user: AuthUser }>("/users/me", payload);

@@ -55,7 +55,31 @@ router.post(
     }
   },
 );
+// GET /api/chat/:id — получить информацию о конкретном диалоге
+router.get("/:id", requireAuth, async (req: Request, res: Response) => {
+  try {
+    const conversation = await Conversation.findById(req.params.id)
+      .populate("participants", "name email avatarUrl")
+      .lean();
 
+    if (!conversation) {
+      return res.status(404).json({ message: "Диалог не найден" });
+    }
+
+    // Проверяем, что текущий юзер действительно участник этого диалога
+    const isParticipant = conversation.participants.some(
+      (p: any) => p._id.toString() === req.user!._id.toString(),
+    );
+
+    if (!isParticipant) {
+      return res.status(403).json({ message: "Нет доступа к этому диалогу" });
+    }
+
+    res.json(conversation);
+  } catch (err) {
+    res.status(500).json({ message: (err as Error).message });
+  }
+});
 // GET /api/chat/:id/messages — получить сообщения диалога
 router.get(
   "/:id/messages",

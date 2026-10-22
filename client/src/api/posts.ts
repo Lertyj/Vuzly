@@ -7,6 +7,7 @@ export interface PostAuthor {
   name: string;
   email: string;
   avatarUrl?: string;
+  username: string;
 }
 
 export interface Post {

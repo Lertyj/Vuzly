@@ -97,15 +97,6 @@ const MainLayout: React.FC<Props> = ({ children }) => {
             <PlusCircle size={20} />
             Создать
           </NavLink>
-          <NavLink
-            to="/search"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ""}`
-            }
-          >
-            <Search size={20} />
-            Поиск людей
-          </NavLink>
 
           {/* ВСТАВЬ ВОТ ЭТОТ БЛОК: */}
           <NavLink

@@ -146,7 +146,7 @@
 .bottomNav {
   display: flex;
   position: fixed;
-  bottom: 16px; /* Чуть приподняли */
+  bottom: 40px; /* Чуть приподняли */
   left: 12px;
   right: 12px;
   height: 64px;

@@ -6,6 +6,7 @@ export interface AuthUser {
   email: string;
   avatarUrl?: string;
   role?: string;
+  username: string;
 }
 
 export interface AuthResponse {
@@ -17,6 +18,7 @@ export const register = async (payload: {
   name: string;
   email: string;
   password: string;
+  username: string;
 }) => {
   const { data } = await api.post("/auth/register", payload);
   return data; // Теперь возвращает { message, email }

@@ -21,6 +21,8 @@ const Profile: React.FC = () => {
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
     null,
   );
+  const [username, setUsername] = useState(user?.username ?? "");
+
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"posts" | "reposts">("posts");
   const [posts, setPosts] = useState<Post[]>([]);
@@ -64,6 +66,7 @@ const Profile: React.FC = () => {
     try {
       await updateMe({
         name: name.trim(),
+        username: username.trim(),
         email: email.trim(),
         avatarUrl: avatarUrl.trim(),
       });
@@ -108,7 +111,7 @@ const Profile: React.FC = () => {
           </div>
           <div className={styles.info}>
             <h1 className={styles.name}>{user.name}</h1>
-            <p className={styles.email}>{user.email}</p>
+            <p className={styles.email}>@{user.username}</p>
           </div>
 
           {!editing && (
@@ -158,7 +161,17 @@ const Profile: React.FC = () => {
               />
               {errors.name && <div className={styles.error}>{errors.name}</div>}
             </div>
-
+            <div className={styles.field}>
+              <label className={styles.label}>Никнейм</label>
+              <input
+                className={styles.input}
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase())}
+              />
+              {errors.username && (
+                <div className={styles.error}>{errors.username}</div>
+              )}
+            </div>
             <div className={styles.field}>
               <label className={styles.label}>Email</label>
               <input

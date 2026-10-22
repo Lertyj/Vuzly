@@ -48,3 +48,10 @@ export const sendMessage = async (
   const { data } = await api.post(`/chat/${conversationId}/messages`, { text });
   return data;
 };
+
+export const getConversationById = async (
+  id: string,
+): Promise<Conversation> => {
+  const { data } = await api.get(`/chat/${id}`);
+  return data;
+};

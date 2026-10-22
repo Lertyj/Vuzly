@@ -100,27 +100,27 @@
   background: var(--danger-bg);
   color: var(--danger);
 }
-
 .form {
   display: flex;
   gap: 12px;
-  align-items: flex-end;
+  align-items: flex-end; /* Прижимаем кнопку к низу инпута */
 }
 
 .input {
   flex: 1;
-  min-height: 48px;
+  min-height: 44px;
   max-height: 120px;
   padding: 12px 16px;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
   font-size: 14px;
   font-family: inherit;
-  resize: vertical;
+  resize: none; /* <-- Убирает тот самый уродливый уголок в углу */
   outline: none;
-  background: var(--bg-body); /* Темный фон инпута */
-  color: var(--text-primary); /* Белый текст при вводе */
+  background: var(--bg-body);
+  color: var(--text-primary);
   transition: border-color var(--transition-fast);
+  line-height: 1.4;
 }
 
 .input::placeholder {
@@ -132,28 +132,26 @@
 }
 
 .submit {
-  padding: 0 24px;
-  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; /* Фиксированная ширина */
+  height: 44px; /* Фиксированная высота */
+  border-radius: 50%; /* Круглая кнопка */
   background: var(--accent);
   color: var(--accent-text);
   border: none;
-  border-radius: var(--radius-md);
-  font-size: 15px;
-  font-weight: 700;
   cursor: pointer;
   transition: all var(--transition-fast);
-  /* Добавляем легкое свечение для яркости */
+  flex-shrink: 0; /* Запрещаем кнопке сжиматься */
   box-shadow: 0 4px 15px rgba(196, 240, 77, 0.2);
 }
 
 .submit:hover:not(:disabled) {
   background: var(--accent-hover);
-  transform: translateY(-2px);
-  /* Усиливаем свечение при наведении */
-  box-shadow: 0 6px 20px rgba(196, 240, 77, 0.4);
+  transform: scale(1.05);
 }
 
-/* Когда поле пустое (кнопка неактивна) - делаем её серой, а не прозрачной */
 .submit:disabled {
   background: var(--bg-active);
   color: var(--text-tertiary);
@@ -161,7 +159,6 @@
   cursor: default;
   transform: none;
 }
-
 .login {
   text-align: center;
   font-size: 14px;
@@ -186,4 +183,13 @@
   font-size: 14px;
   color: var(--text-tertiary);
   padding: 12px 0;
+}
+
+@media (max-width: 480px) {
+  .wrapper {
+    padding: 16px 12px; /* Уменьшаем отступы самого блока комментариев */
+  }
+  .input {
+    padding: 10px 14px; /* Чуть меньше отступ внутри инпута */
+  }
 }

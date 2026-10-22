@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Send } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   getComments,
@@ -140,8 +141,9 @@ const CommentSection: React.FC<Props> = ({ postId, onCountChange }) => {
             className={styles.submit}
             type="submit"
             disabled={!text.trim() || submitting}
+            aria-label="Отправить"
           >
-            {submitting ? "..." : "Отправить"}
+            {submitting ? "..." : <Send size={20} />}
           </button>
         </form>
       ) : (

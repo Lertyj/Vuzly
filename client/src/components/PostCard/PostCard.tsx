@@ -237,11 +237,22 @@ const PostCard: React.FC<Props> = ({
             <span className={styles.authorName}>
               {post.author?.name ?? "Аноним"}
             </span>
+            {post.author?.username && (
+              <span
+                style={{
+                  fontSize: "13px",
+                  color: "var(--text-tertiary)",
+                  marginLeft: "4px",
+                }}
+              >
+                @{post.author.username}
+              </span>
+            )}
           </Link>
 
           <div className={styles.footerRight}>
             {post.price ? (
-              <span className={styles.price}>{post.price} ₽</span>
+              <span className={styles.price}>{post.price} Br</span>
             ) : null}
 
             {/* Кнопка Репост */}

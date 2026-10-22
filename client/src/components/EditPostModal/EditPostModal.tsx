@@ -99,7 +99,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Цена, необязательно</label>
+            <label className={styles.label}>Цена (Br), необязательно</label>
             <input
               className={styles.input}
               type="number"

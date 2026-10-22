@@ -96,7 +96,7 @@ const UserProfile: React.FC = () => {
           </div>
           <div className={styles.info}>
             <h1 className={styles.name}>{profile.name}</h1>
-            <p className={styles.email}>{profile.email}</p>
+            <p className={styles.username}>@{profile.username}</p>
           </div>
         </div>
 

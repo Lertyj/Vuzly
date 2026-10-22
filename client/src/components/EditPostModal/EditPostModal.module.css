@@ -1,7 +1,8 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px); /* Эффект размытия фона */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,105 +12,147 @@
 
 .modal {
   background: var(--bg-surface);
-  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 520px;
-  padding: 24px;
+  padding: 32px;
   max-height: 90vh;
   overflow-y: auto;
+  box-shadow: var(--shadow-lg);
 }
 
 .title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0 0 20px;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 24px;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
 }
 
 .field {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
+/* Подписи (Заголовок, Описание и т.д.) */
 .label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #333;
-  margin-bottom: 6px;
+  color: var(--text-secondary); /* Светло-серый, чтобы был виден */
+  margin-bottom: 8px;
 }
 
+/* Поля ввода */
 .input,
 .textarea,
 .select {
   width: 100%;
-  padding: 10px 12px;
+  padding: 14px 16px;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: 15px;
   font-family: inherit;
   box-sizing: border-box;
   outline: none;
+  background: var(--bg-body); /* Темный фон вместо белого */
+  color: var(--text-primary); /* Белый текст */
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-tertiary);
 }
 
 .input:focus,
 .textarea:focus,
 .select:focus {
-  border-color: var(--text-primary);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(196, 240, 77, 0.15); /* Легкое лаймовое свечение */
 }
 
 .textarea {
   resize: vertical;
-  min-height: 90px;
+  min-height: 100px;
+}
+
+/* Кастомный выпадающий список */
+.select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
 }
 
 .error {
-  font-size: 12px;
-  color: #dc2626;
-  margin-top: 4px;
+  font-size: 13px;
+  color: var(--danger);
+  margin-top: 6px;
+}
+
+.serverError {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 20px;
 }
 
 .actions {
   display: flex;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 12px;
+  margin-top: 28px;
 }
 
+/* Кнопка Отмена */
 .btnGhost {
   flex: 1;
-  padding: 12px;
+  padding: 14px;
   background: transparent;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
+  color: var(--text-primary);
   cursor: pointer;
+  transition: background var(--transition-fast);
 }
 
 .btnGhost:hover {
   background: var(--bg-hover);
 }
 
+/* Кнопка Сохранить (Лаймовая) */
 .btnPrimary {
   flex: 1;
-  padding: 12px;
-  background: var(--text-primary);
-  color: var(--bg-surface);
+  padding: 14px;
+  background: var(--accent);
+  color: var(--accent-text);
   border: none;
   border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btnPrimary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
 }
 
 .btnPrimary:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.serverError {
-  background: #fee2e2;
-  color: #991b1b;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  margin-bottom: 16px;
+  cursor: default;
+  transform: none;
 }

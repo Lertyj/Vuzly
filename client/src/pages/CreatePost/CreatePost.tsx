@@ -112,7 +112,7 @@ const CreatePost: React.FC = () => {
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label}>Цена (₽), необязательно</label>
+          <label className={styles.label}>Цена (Br), необязательно</label>
           <input
             className={styles.input}
             type="number"

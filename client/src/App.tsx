@@ -11,7 +11,6 @@ import UserProfile from "./pages/UserProfile/UserProfile";
 import { NotificationsProvider } from "./context/NotificationsContext";
 import Notifications from "./pages/Notifications/Notifications";
 import PostPage from "./pages/PostPage/PostPage";
-import SearchPage from "./pages/SearchPage/SearchPage";
 import AdminPage from "./pages/AdminPage/AdminPage";
 import SavedPosts from "./pages/SavedPosts/SavedPosts";
 import Messages from "./pages/Messages/Messages";
@@ -80,14 +79,7 @@ function App() {
                     </MainLayout>
                   }
                 />
-                <Route
-                  path="/search"
-                  element={
-                    <MainLayout>
-                      <SearchPage />
-                    </MainLayout>
-                  }
-                />
+
                 <Route
                   path="/admin"
                   element={

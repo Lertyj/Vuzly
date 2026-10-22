@@ -19,8 +19,8 @@ const serializeUser = (user: any, currentUserId?: string) => {
   return {
     _id: user._id,
     name: user.name,
-    email: user.email,
-    avatarUrl: user.avatarUrl,
+    username: user.username || "user", // <-- Добавили
+    avatarUrl: user.avatarUrl, // Убрали email!
     createdAt: user.createdAt,
     followersCount: followers.length,
     followingCount: following.length,
@@ -30,14 +30,29 @@ const serializeUser = (user: any, currentUserId?: string) => {
 };
 
 // PATCH /api/users/me
+// server/src/routes/users.ts
+
 router.patch(
   "/me",
   requireAuth,
   validate(updateMeSchema),
   async (req: Request, res: Response) => {
     try {
-      const { name, email, avatarUrl } = req.body;
+      // 1. Достаем username из запроса
+      const { name, username, email, avatarUrl } = req.body;
 
+      // 2. Проверяем, не занят ли новый ник другим юзером
+      if (username && username !== req.user!.username) {
+        const existing = await User.findOne({
+          username,
+          _id: { $ne: req.user!._id },
+        });
+        if (existing) {
+          return res.status(409).json({ message: "Этот никнейм уже занят" });
+        }
+      }
+
+      // Проверка email (если меняется)
       if (email && email !== req.user!.email) {
         const existing = await User.findOne({
           email,
@@ -48,10 +63,12 @@ router.patch(
         }
       }
 
+      // 3. Обновляем
       const updated = await User.findByIdAndUpdate(
         req.user!._id,
         {
           ...(name !== undefined && { name }),
+          ...(username !== undefined && { username }), // <--- ВОТ ЭТО
           ...(email !== undefined && { email }),
           ...(avatarUrl !== undefined && { avatarUrl }),
         },
@@ -69,20 +86,15 @@ router.patch(
 router.get("/search", optionalAuth, async (req: Request, res: Response) => {
   try {
     const q = (req.query.q as string | undefined)?.trim() ?? "";
-
     if (q.length < 2) return res.json([]);
 
-    const cacheKey = `users:search:${q.toLowerCase()}`;
-    let users = cache.get<any[]>(cacheKey);
+    const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
-    if (!users) {
-      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-      users = await User.find({ $or: [{ name: rx }, { email: rx }] })
-        .select("name email avatarUrl followers following")
-        .limit(20)
-        .lean();
-      cache.set(cacheKey, users);
-    }
+    // Ищем по имени И по нику
+    const users = await User.find({ $or: [{ name: rx }, { username: rx }] })
+      .select("name username avatarUrl followers following")
+      .limit(20)
+      .lean();
 
     const userId = req.user?._id.toString();
     const result = users
