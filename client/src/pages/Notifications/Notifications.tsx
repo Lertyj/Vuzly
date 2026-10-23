@@ -65,10 +65,17 @@ const Notifications: React.FC = () => {
       .toUpperCase();
 
   const renderText = (n: AppNotification) => {
+    const senderName = n.sender.name;
+    const senderUsername = n.sender.username ? `@${n.sender.username}` : "";
+
     if (n.type === "like") {
       return (
         <>
-          <strong>{n.sender.name}</strong> лайкнул твой пост
+          <strong>{senderName}</strong>{" "}
+          <span style={{ color: "var(--text-tertiary)" }}>
+            {senderUsername}
+          </span>{" "}
+          лайкнул твой пост
           {n.post ? (
             <span className={styles.postTitle}> «{n.post.title}»</span>
           ) : null}
@@ -78,13 +85,19 @@ const Notifications: React.FC = () => {
     if (n.type === "follow") {
       return (
         <>
-          <strong>{n.sender.name}</strong> подписался на тебя
+          <strong>{senderName}</strong>{" "}
+          <span style={{ color: "var(--text-tertiary)" }}>
+            {senderUsername}
+          </span>{" "}
+          подписался на тебя
         </>
       );
     }
     return (
       <>
-        <strong>{n.sender.name}</strong> оставил комментарий
+        <strong>{senderName}</strong>{" "}
+        <span style={{ color: "var(--text-tertiary)" }}>{senderUsername}</span>{" "}
+        оставил комментарий
       </>
     );
   };

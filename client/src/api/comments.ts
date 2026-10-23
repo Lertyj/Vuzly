@@ -5,6 +5,7 @@ export interface CommentAuthor {
   name: string;
   email: string;
   avatarUrl?: string;
+  username?: string;
 }
 
 export interface Comment {
@@ -14,6 +15,8 @@ export interface Comment {
   text: string;
   isMine?: boolean;
   createdAt: string;
+  likesCount: number; // <-- Добавили
+  isLiked?: boolean; // <-- Добавили
 }
 
 export const getComments = async (postId: string): Promise<Comment[]> => {
@@ -31,4 +34,18 @@ export const createComment = async (
 
 export const deleteComment = async (id: string): Promise<void> => {
   await api.delete(`/comments/${id}`);
+};
+export const toggleCommentLike = async (
+  id: string,
+): Promise<{ likesCount: number; isLiked: boolean }> => {
+  const { data } = await api.post(`/comments/${id}/like`);
+  return data;
+};
+
+export const editComment = async (
+  id: string,
+  text: string,
+): Promise<Comment> => {
+  const { data } = await api.patch(`/comments/${id}`, { text });
+  return data;
 };

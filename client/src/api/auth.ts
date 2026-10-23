@@ -7,6 +7,8 @@ export interface AuthUser {
   avatarUrl?: string;
   role?: string;
   username: string;
+  followersCount: number;
+  followingCount: number;
 }
 
 export interface AuthResponse {
@@ -50,4 +52,11 @@ export const logout = async (): Promise<void> => {
 export const getMe = async (): Promise<AuthUser> => {
   const { data } = await api.get<{ user: AuthUser }>("/auth/me");
   return data.user;
+};
+
+export const becomeAdmin = async (
+  code: string,
+): Promise<{ user: AuthUser }> => {
+  const { data } = await api.post("/auth/become-admin", { code });
+  return data;
 };

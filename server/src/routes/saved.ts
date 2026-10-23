@@ -10,28 +10,32 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
     const user = await User.findById(req.user!._id)
       .populate({
         path: "savedPosts",
-        populate: { path: "author", select: "name email avatarUrl" },
+        populate: { path: "author", select: "name username avatarUrl" },
       })
       .lean();
 
     if (!user || !user.savedPosts) return res.json([]);
 
-    // Переворачиваем (новые сверху)
     const posts = [...(user.savedPosts as any[])].reverse();
 
-    // Форматируем посты
-    const result = posts
-      .map((p: any) => {
-        if (!p) return null; // Если пост удален, пропускаем
-        const likes: string[] = (p.likes || []).map((id: any) => id.toString());
-        return {
-          ...p,
-          isSaved: true,
-          likesCount: likes.length,
-          isLiked: likes.includes(req.user!._id.toString()),
-        };
-      })
-      .filter(Boolean);
+    // ВОТ ТУТ ФИКС: достаем массив твоих подписок
+    const following = (user.following || []).map((id: any) => id.toString());
+    const userId = req.user!._id.toString();
+
+    const result = posts.map((p: any) => {
+      const likes: string[] = (p.likes || []).map((id: any) => id.toString());
+
+      // Проверяем, подписан ли ты на автора
+      const isFollowingAuthor = following.includes(p.author?._id?.toString());
+
+      return {
+        ...p,
+        isSaved: true,
+        likesCount: likes.length,
+        isLiked: likes.includes(userId),
+        isFollowingAuthor, // <--- ПЕРЕДАЕМ ФЛАГ НА ФРОНТ
+      };
+    });
 
     res.json(result);
   } catch (err) {
@@ -39,7 +43,7 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/saved/:postId
+// POST /api/saved/:postId (оставь как было)
 router.post("/:postId", requireAuth, async (req: Request, res: Response) => {
   try {
     const { postId } = req.params;
@@ -51,12 +55,10 @@ router.post("/:postId", requireAuth, async (req: Request, res: Response) => {
       user.savedPosts?.some((id) => id.toString() === postId) || false;
 
     if (isSaved) {
-      // Атомарное удаление
       await User.findByIdAndUpdate(req.user!._id, {
         $pull: { savedPosts: postId },
       });
     } else {
-      // Атомарное добавление
       await User.findByIdAndUpdate(req.user!._id, {
         $addToSet: { savedPosts: postId },
       });

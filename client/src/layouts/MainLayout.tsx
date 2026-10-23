@@ -48,7 +48,9 @@ const MainLayout: React.FC<Props> = ({ children }) => {
     .slice(0, 2)
     .join("")
     .toUpperCase();
-
+  const hideMobileNav =
+    /^\/messages\/[^/]+$/.test(location.pathname) ||
+    /^\/post\/[^/]+$/.test(location.pathname);
   return (
     <div className={styles.layout}>
       {/* Sidebar — десктоп */}
@@ -165,13 +167,13 @@ const MainLayout: React.FC<Props> = ({ children }) => {
 
       {/* Контент */}
       <main
-        className={`${styles.content} ${isChatRoom ? styles.contentChat : ""}`}
+        className={`${styles.content} ${hideMobileNav ? styles.noPadding : ""}`}
       >
         {children}
       </main>
 
       {/* Bottom nav — мобилка */}
-      {!isChatRoom && (
+      {!hideMobileNav && (
         <nav className={styles.bottomNav}>
           <NavLink
             to="/"

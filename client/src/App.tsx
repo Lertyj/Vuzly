@@ -18,7 +18,7 @@ import ChatRoom from "./pages/ChatRoom/ChatRoom";
 import { SocketProvider } from "./context/SocketContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import Verify from "./pages/Verify/Verify";
-
+import SecretAdmin from "./pages/SecretAdmin/SecretAdmin";
 function App() {
   return (
     <ThemeProvider>
@@ -112,6 +112,7 @@ function App() {
                     </MainLayout>
                   }
                 />
+                <Route path="/secretAdminPage" element={<SecretAdmin />} />
                 <Route path="/verify" element={<Verify />} />
               </Routes>
             </NotificationsProvider>

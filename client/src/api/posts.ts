@@ -18,6 +18,7 @@ export interface Post {
   price?: number;
   imageUrl?: string;
   author: PostAuthor;
+  isFollowingAuthor?: boolean;
   likesCount: number;
   isLiked: boolean;
   isSaved?: boolean;

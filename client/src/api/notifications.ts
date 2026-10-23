@@ -7,6 +7,7 @@ export interface NotificationSender {
   name: string;
   email: string;
   avatarUrl?: string;
+  username?: string;
 }
 
 export interface NotificationPost {

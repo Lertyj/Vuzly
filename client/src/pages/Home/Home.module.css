@@ -22,7 +22,6 @@
   margin: 0;
 }
 
-/* Вкладки (Все / Подписки / Для вас) */
 .feedTabs {
   display: flex;
   gap: 8px;
@@ -31,11 +30,18 @@
   border-radius: var(--radius-xl);
   margin-bottom: 20px;
   border: 1px solid var(--border-color);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.feedTabs::-webkit-scrollbar {
+  display: none;
 }
 
 .feedTab {
   flex: 1;
-  padding: 12px;
+  min-width: fit-content;
+  white-space: nowrap;
+  padding: 12px 16px;
   border-radius: var(--radius-lg);
   border: none;
   background: transparent;
@@ -45,18 +51,14 @@
   color: var(--text-secondary);
   transition: all var(--transition-fast);
 }
-
 .feedTab:hover {
   color: var(--text-primary);
 }
-
 .feedTabActive {
   background: var(--bg-hover);
   color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
 }
 
-/* Поиск */
 .searchRow {
   display: flex;
   gap: 12px;
@@ -72,9 +74,8 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   padding: 16px 24px;
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
-
 .searchBox:focus-within {
   border-color: var(--accent);
 }
@@ -87,12 +88,10 @@
   background: transparent;
   color: var(--text-primary);
 }
-
 .searchInput::placeholder {
   color: var(--text-tertiary);
 }
 
-/* Кнопка фильтра (ползунки) */
 .iconBtn {
   width: 54px;
   height: 54px;
@@ -107,24 +106,16 @@
   color: var(--text-secondary);
   flex-shrink: 0;
 }
-
 .iconBtn:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
 }
-
 .iconBtnActive {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-text);
 }
 
-.iconBtnActive:hover {
-  background: var(--accent-hover);
-  color: var(--accent-text);
-}
-
-/* Панель фильтров */
 .filtersPanel {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -141,7 +132,6 @@
   align-items: center;
   gap: 12px;
 }
-
 .filterLabel {
   font-size: 14px;
   font-weight: 600;
@@ -161,7 +151,6 @@
   background: var(--bg-body);
   color: var(--text-primary);
 }
-
 .filterSelect {
   appearance: none;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
@@ -182,21 +171,19 @@
   color: var(--text-secondary);
   transition: all var(--transition-fast);
 }
-
 .resetBtn:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
 }
 
-/* Чипсы категорий */
 .categories {
   display: flex;
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 16px;
   margin-bottom: 24px;
+  scrollbar-width: none;
 }
-
 .categories::-webkit-scrollbar {
   display: none;
 }
@@ -213,17 +200,14 @@
   color: var(--text-secondary);
   transition: all var(--transition-fast);
 }
-
 .chip:hover {
-  border-color: var(--border-dark);
+  border-color: var(--text-tertiary);
   color: var(--text-primary);
 }
-
 .chipActive {
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
-  box-shadow: 0 4px 12px rgba(196, 240, 77, 0.3);
 }
 
 .loadMoreBtn {
@@ -238,11 +222,9 @@
   font-size: 16px;
   color: var(--text-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
-
 .loadMoreBtn:hover {
-  background: var(--bg-hover);
   border-color: var(--accent);
 }
 
@@ -253,35 +235,73 @@
   padding: 40px 20px;
   font-size: 16px;
 }
+
 /* =========================================
-   АДАПТИВ ДЛЯ ТЕЛЕФОНОВ (iPhone SE и др.)
+   АДАПТИВ ДЛЯ МОБИЛОК (iPhone SE 2)
+   ========================================= */
+/* =========================================
+   АДАПТИВ ДЛЯ МОБИЛОК (Full width посты)
    ========================================= */
 @media (max-width: 480px) {
   .page {
-    padding: 16px 12px; /* Уменьшили отступы по бокам */
+    padding: 0; /* Убираем отступы у всей страницы */
+  }
+
+  .header {
+    padding: 16px 12px 0; /* Отступы только для заголовка */
   }
 
   .title {
-    font-size: 28px; /* Чуть меньше заголовок */
+    font-size: 28px;
   }
 
   .subtitle {
     font-size: 14px;
-    margin-bottom: 20px;
-  }
-
-  .searchBox {
-    padding: 12px 16px; /* Компактнее поиск */
-  }
-
-  .categories {
-    gap: 8px;
-    padding-bottom: 8px;
     margin-bottom: 16px;
   }
 
+  .feedTabs {
+    margin: 12px; /* Отступы для вкладок */
+    padding: 4px;
+  }
+
+  .feedTab {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .searchRow {
+    margin: 0 12px 16px; /* Отступы для поиска */
+  }
+
+  .searchBox {
+    padding: 12px 16px;
+  }
+
+  .searchInput {
+    font-size: 14px;
+  }
+
+  .iconBtn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .categories {
+    padding-left: 12px; /* Отступ слева для категорий */
+    padding-right: 12px; /* Отступ справа для категорий */
+    gap: 8px;
+    margin-bottom: 0; /* Убираем нижний отступ, чтобы посты прилегали */
+  }
+
   .chip {
-    padding: 8px 14px; /* Компактные чипсы */
+    padding: 8px 14px;
     font-size: 13px;
+  }
+
+  /* Если есть пустые состояния */
+  .empty,
+  .loading {
+    padding: 40px 12px;
   }
 }

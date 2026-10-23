@@ -24,9 +24,7 @@ const UserProfile: React.FC = () => {
     try {
       const conv = await startConversation(profile._id);
       navigate(`/messages/${conv._id}`);
-    } catch (err) {
-      alert("Не удалось начать диалог");
-    }
+    } catch (err) {}
   };
   useEffect(() => {
     if (!id) return;

@@ -3,14 +3,89 @@ import Comment from "../models/Comment";
 import Post from "../models/Post";
 import { requireAuth } from "../middleware/auth";
 import { invalidatePostsCache, invalidateCommentsCache } from "../utils/cache";
-import { validate } from "../middleware/validate";
-import { createCommentSchema } from "../validation/comment";
-import { createNotification } from "../utils/notify";
-import { createLimiter } from "../middleware/rateLimit";
+
 const router = Router();
 
-// DELETE /api/comments/:id — удалить комментарий
-// Разрешено: автор комментария ИЛИ автор поста
+// POST /api/comments/:id/like
+router.post("/:id/like", requireAuth, async (req: Request, res: Response) => {
+  try {
+    const comment = await Comment.findById(req.params.id);
+    if (!comment)
+      return res.status(404).json({ message: "Комментарий не найден" });
+
+    // Если это старый коммент, инициализируем массив
+    if (!comment.likes) comment.likes = [];
+
+    const userId = req.user!._id;
+    const alreadyLiked = comment.likes.some(
+      (id) => id.toString() === userId.toString(),
+    );
+
+    if (alreadyLiked) {
+      comment.likes = comment.likes.filter(
+        (id) => id.toString() !== userId.toString(),
+      );
+    } else {
+      comment.likes.push(userId);
+    }
+
+    await comment.save(); // <--- Сохраняем в БД
+    invalidateCommentsCache(comment.post.toString()); // <--- Чистим кэш
+
+    res.json({ likesCount: comment.likes.length, isLiked: !alreadyLiked });
+  } catch (err) {
+    console.error("LIKE ERROR:", err);
+    res.status(500).json({ message: (err as Error).message });
+  }
+});
+// PATCH /api/comments/:id — редактирование комментария
+router.patch("/:id", requireAuth, async (req: Request, res: Response) => {
+  try {
+    const { text } = req.body;
+    if (!text || !text.trim()) {
+      return res.status(400).json({ message: "Текст не может быть пустым" });
+    }
+
+    const comment = await Comment.findById(req.params.id);
+    if (!comment) {
+      return res.status(404).json({ message: "Комментарий не найден" });
+    }
+
+    // Проверяем, что редактирует именно автор
+    if (
+      comment.author.toString() !== req.user!._id.toString() &&
+      req.user!.role !== "admin"
+    ) {
+      return res.status(403).json({ message: "Нет прав" });
+    }
+
+    // Обновляем текст и сохраняем
+    comment.text = text.trim();
+    await comment.save();
+
+    // Обязательно чистим кэш, чтобы при обновлении страницы отображался новый текст
+    invalidateCommentsCache(comment.post.toString());
+
+    // Возвращаем обновленный объект
+    const populated = await comment.populate(
+      "author",
+      "name username avatarUrl",
+    );
+
+    res.json({
+      ...populated.toObject(),
+      isMine: true,
+      likesCount: comment.likes?.length || 0,
+      isLiked:
+        comment.likes?.some(
+          (id) => id.toString() === req.user!._id.toString(),
+        ) || false,
+    });
+  } catch (err) {
+    res.status(500).json({ message: (err as Error).message });
+  }
+});
+// DELETE /api/comments/:id
 router.delete("/:id", requireAuth, async (req: Request, res: Response) => {
   try {
     const comment = await Comment.findById(req.params.id);
@@ -21,17 +96,16 @@ router.delete("/:id", requireAuth, async (req: Request, res: Response) => {
     if (!post) return res.status(404).json({ message: "Пост не найден" });
 
     const meId = req.user!._id.toString();
-    const isCommentAuthor = comment.author.toString() === meId;
-    const isPostAuthor = post.author.toString() === meId;
-
-    if (!isCommentAuthor && !isPostAuthor) {
+    if (
+      comment.author.toString() !== meId &&
+      post.author.toString() !== meId &&
+      req.user!.role !== "admin"
+    ) {
       return res.status(403).json({ message: "Нет прав на удаление" });
     }
 
     await comment.deleteOne();
     await Post.findByIdAndUpdate(comment.post, { $inc: { commentsCount: -1 } });
-
-    // Инвалидируем кэш комментариев и постов (изменился commentsCount)
     invalidateCommentsCache(comment.post.toString());
     invalidatePostsCache();
 
@@ -40,48 +114,5 @@ router.delete("/:id", requireAuth, async (req: Request, res: Response) => {
     res.status(500).json({ message: (err as Error).message });
   }
 });
-// -------- POST /api/posts/:id/comments --------
-router.post(
-  "/:id/comments",
-  requireAuth,
-  createLimiter,
-  validate(createCommentSchema),
-  async (req: Request, res: Response) => {
-    try {
-      const post = await Post.findById(req.params.id);
-      if (!post) return res.status(404).json({ message: "Пост не найден" });
-
-      const comment = await Comment.create({
-        post: post._id,
-        author: req.user!._id,
-        text: req.body.text,
-      });
-
-      await Post.findByIdAndUpdate(post._id, { $inc: { commentsCount: 1 } });
-
-      await createNotification({
-        recipient: post.author,
-        sender: req.user!._id,
-        type: "comment",
-        post: post._id,
-      });
-
-      const populated = await comment.populate(
-        "author",
-        "name email avatarUrl",
-      );
-
-      invalidateCommentsCache(post._id.toString());
-      invalidatePostsCache();
-
-      res.status(201).json({
-        ...populated.toObject(),
-        isMine: true,
-      });
-    } catch (err) {
-      res.status(400).json({ message: (err as Error).message });
-    }
-  },
-);
 
 export default router;

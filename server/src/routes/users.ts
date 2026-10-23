@@ -19,8 +19,8 @@ const serializeUser = (user: any, currentUserId?: string) => {
   return {
     _id: user._id,
     name: user.name,
-    username: user.username || "user", // <-- Добавили
-    avatarUrl: user.avatarUrl, // Убрали email!
+    username: user.username || `user_${user._id.toString().slice(-4)}`,
+    avatarUrl: user.avatarUrl,
     createdAt: user.createdAt,
     followersCount: followers.length,
     followingCount: following.length,
@@ -31,7 +31,45 @@ const serializeUser = (user: any, currentUserId?: string) => {
 
 // PATCH /api/users/me
 // server/src/routes/users.ts
+// GET /api/users/:id/followers — получить подписчиков
+router.get(
+  "/:id/followers",
+  optionalAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const user = await User.findById(req.params.id)
+        .populate("followers", "name username avatarUrl")
+        .lean();
+      if (!user)
+        return res.status(404).json({ message: "Пользователь не найден" });
 
+      // @ts-ignore
+      res.json(user.followers || []);
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
+
+// GET /api/users/:id/following — получить подписки
+router.get(
+  "/:id/following",
+  optionalAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const user = await User.findById(req.params.id)
+        .populate("following", "name username avatarUrl")
+        .lean();
+      if (!user)
+        return res.status(404).json({ message: "Пользователь не найден" });
+
+      // @ts-ignore
+      res.json(user.following || []);
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
 router.patch(
   "/me",
   requireAuth,

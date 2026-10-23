@@ -1,5 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
-
+.nl-wrap,
+#nl-badge,
+#nl-card,
+[data-netlify-badge],
+iframe[src*="netlify"],
+div[class*="netlify-badge"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 /* =========================================
    СВЕТЛАЯ ТЕМА (По умолчанию)
    ========================================= */
@@ -61,10 +71,10 @@
   --accent-hover: #d4ff5c;
   --accent-text: #1c1c1e;
 
-  --tertiary: #9142c8;
+  --tertiary: #9142c8; /* Фиолетовый */
   --tertiary-bg: rgba(145, 66, 200, 0.15);
 
-  --danger: #ff7a00;
+  --danger: #ff7a00; /* Оранжевый */
   --danger-bg: rgba(255, 122, 0, 0.15);
 
   /* --- ТЕКСТ --- */
@@ -77,7 +87,7 @@
   --border-color: rgba(255, 255, 255, 0.08);
   --border-dark: rgba(255, 255, 255, 0.15);
 
-  /* --- ТЕНИ (глубокие для темной темы) --- */
+  /* --- ТЕНИ (только обычные, без цветных свечений) --- */
   --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);

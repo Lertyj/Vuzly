@@ -1,44 +1,76 @@
 import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { updateMe } from "../../api/users";
-import { getMyPosts, deletePost, Post } from "../../api/posts";
+import {
+  updateMe,
+  getFollowers,
+  getFollowing,
+  PublicUser,
+} from "../../api/users";
+import { getMyPosts, Post } from "../../api/posts";
 import PostCard from "../../components/PostCard/PostCard";
-import styles from "./Profile.module.css";
 import ImageUploader from "../../components/ImageUploader/ImageUploader";
-import { Link } from "react-router-dom";
-import { Bookmark } from "lucide-react";
-import { Moon, Sun, LogOut } from "lucide-react";
+import UsersListModal from "../../components/UsersListModal/UsersListModal";
+import SkeletonCard from "../../components/SkeletonCard/SkeletonCard";
+import { Bookmark, LogOut, Moon, Sun } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
-import { useNavigate } from "react-router-dom";
+import styles from "./Profile.module.css";
+
 const Profile: React.FC = () => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate(); // <-- Перенесли наверх, чтобы не ломать хуки
+
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
+  const [username, setUsername] = useState(user?.username ?? "");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
     null,
   );
-  const [username, setUsername] = useState(user?.username ?? "");
-
   const [saving, setSaving] = useState(false);
+
+  // Модалка для подписчиков/подписок
+  const [modalData, setModalData] = useState<{
+    title: string;
+    users: PublicUser[];
+  } | null>(null);
+
   const [activeTab, setActiveTab] = useState<"posts" | "reposts">("posts");
   const [posts, setPosts] = useState<Post[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
 
-  // Подтягиваем посты пользователя
   useEffect(() => {
     setLoadingPosts(true);
-    getMyPosts(activeTab) // <-- передаем вкладку
+    getMyPosts(activeTab)
       .then(setPosts)
       .catch((err) => console.error(err))
       .finally(() => setLoadingPosts(false));
-  }, [activeTab]); // <-- зависимость
+  }, [activeTab]);
 
-  if (!user) return null;
-  const navigate = useNavigate();
+  if (!user) return null; // <-- Возвращаем null только после всех хуков
+
+  const openFollowers = async () => {
+    if (!user) return;
+    try {
+      const data = await getFollowers(user._id);
+      setModalData({ title: "Подписчики", users: data });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const openFollowing = async () => {
+    if (!user) return;
+    try {
+      const data = await getFollowing(user._id);
+      setModalData({ title: "Подписки", users: data });
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const initials = user.name
     .split(" ")
@@ -46,16 +78,17 @@ const Profile: React.FC = () => {
     .slice(0, 2)
     .join("")
     .toUpperCase();
+
   const handleLogout = async () => {
     await logout();
     navigate("/login");
   };
+
   const handleSave = async (ev: React.FormEvent) => {
     ev.preventDefault();
     setMsg(null);
     setErrors({});
 
-    // Локальная валидация
     const e: Record<string, string> = {};
     if (name.trim().length < 2) e.name = "Имя минимум 2 символа";
     if (!/^\S+@\S+\.\S+$/.test(email)) e.email = "Некорректный email";
@@ -72,9 +105,7 @@ const Profile: React.FC = () => {
       });
       setMsg({ type: "ok", text: "Профиль обновлён" });
       setEditing(false);
-      // Перезагрузим страницу, чтобы AuthContext подтянул нового user — простой способ
-      // (в идеале надо добавить updateUser в AuthContext, см. ниже)
-      window.location.reload();
+      window.location.reload(); // Обновляем контекст
     } catch (err: any) {
       const data = err.response?.data;
       if (data?.errors) {
@@ -92,6 +123,7 @@ const Profile: React.FC = () => {
   const handleCancel = () => {
     setName(user.name);
     setEmail(user.email);
+    setUsername(user.username ?? "");
     setAvatarUrl(user.avatarUrl ?? "");
     setErrors({});
     setEditing(false);
@@ -100,57 +132,60 @@ const Profile: React.FC = () => {
 
   return (
     <div className={styles.page}>
-      <div className={styles.card}>
-        <div className={styles.header}>
-          <div className={styles.avatar}>
-            {user.avatarUrl ? (
-              <img src={user.avatarUrl} alt={user.name} />
-            ) : (
-              initials
-            )}
-          </div>
-          <div className={styles.info}>
-            <h1 className={styles.name}>{user.name}</h1>
-            <p className={styles.email}>@{user.username}</p>
+      {/* ШАПКА ПРОФИЛЯ */}
+      {!editing && (
+        <>
+          <div className={styles.header}>
+            <div className={styles.info}>
+              <h1 className={styles.name}>{user.name}</h1>
+              <p className={styles.email}>@{user.username || "user"}</p>
+
+              <div className={styles.stats}>
+                <button className={styles.statBtn} onClick={openFollowers}>
+                  <strong>{user.followersCount || 0}</strong> подписчиков
+                </button>
+                <button className={styles.statBtn} onClick={openFollowing}>
+                  <strong>{user.followingCount || 0}</strong> подписок
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.avatar}>
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt={user.name} />
+              ) : (
+                initials
+              )}
+            </div>
           </div>
 
-          {!editing && (
-            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-              <Link
-                to="/saved"
-                className={styles.editBtn}
-                style={{ display: "flex", alignItems: "center", gap: "6px" }}
-              >
-                <Bookmark size={16} />
-                <span
-                  style={{
-                    display: window.innerWidth < 500 ? "none" : "inline",
-                  }}
-                >
-                  Сохранённые
-                </span>
-              </Link>
-              <button
-                className={styles.editBtn}
-                onClick={() => setEditing(true)}
-              >
-                Изменить
-              </button>
+          <div className={styles.actionsRow}>
+            <button className={styles.editBtn} onClick={() => setEditing(true)}>
+              Редактировать профиль
+            </button>
+            <Link to="/saved" className={styles.editBtn}>
+              <Bookmark size={16} /> Сохранённые
+            </Link>
+            <button
+              className={`${styles.editBtn} ${styles.mobileLogoutBtn}`}
+              onClick={handleLogout}
+            >
+              <LogOut size={16} /> Выйти
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* ФОРМА РЕДАКТИРОВАНИЯ */}
+      {editing && (
+        <div style={{ marginBottom: 32 }}>
+          {msg && (
+            <div
+              className={`${styles.serverMsg} ${msg.type === "ok" ? styles.msgOk : styles.msgErr}`}
+            >
+              {msg.text}
             </div>
           )}
-        </div>
-
-        {msg && (
-          <div
-            className={`${styles.serverMsg} ${
-              msg.type === "ok" ? styles.msgOk : styles.msgErr
-            }`}
-          >
-            {msg.text}
-          </div>
-        )}
-
-        {editing && (
           <form onSubmit={handleSave} noValidate>
             <div className={styles.field}>
               <label className={styles.label}>Имя</label>
@@ -184,19 +219,10 @@ const Profile: React.FC = () => {
                 <div className={styles.error}>{errors.email}</div>
               )}
             </div>
-
             <div className={styles.field}>
-              <label className={styles.label}>Аватар, необязательно</label>
+              <label className={styles.label}>Аватар</label>
               <ImageUploader value={avatarUrl} onChange={setAvatarUrl} />
             </div>
-
-            <div className={styles.stats}>
-              <div className={styles.stat}>
-                <span className={styles.statValue}>{posts.length}</span>
-                <span className={styles.statLabel}>Постов</span>
-              </div>
-            </div>
-
             <div className={styles.actions}>
               <button
                 type="button"
@@ -215,90 +241,69 @@ const Profile: React.FC = () => {
               </button>
             </div>
           </form>
-        )}
-        {/* Переключатель темы */}
-        <div className={styles.themeRow}>
-          <div className={styles.themeLabelWrap}>
-            <span className={styles.themeLabel}>Тёмная тема</span>
-          </div>
-
-          <button
-            className={`${styles.switch} ${theme === "dark" ? styles.switchActive : ""}`}
-            onClick={toggleTheme}
-            aria-label="Переключить тему"
-          >
-            <div className={styles.switchCircle} />
-          </button>
-        </div>
-        {/* Кнопка выхода (видна только на мобилке, на ПК она есть в сайдбаре) */}
-        <button onClick={handleLogout} className={styles.mobileLogoutBtn}>
-          <LogOut size={18} />
-          Выйти из аккаунта
-        </button>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          gap: 20,
-          marginBottom: 16,
-          borderBottom: "1px solid var(--border-color)",
-          paddingBottom: 10,
-        }}
-      >
-        <button
-          onClick={() => setActiveTab("posts")}
-          style={{
-            background: "none",
-            border: "none",
-            fontSize: 16,
-            cursor: "pointer",
-            fontWeight: activeTab === "posts" ? 700 : 400,
-            color:
-              activeTab === "posts"
-                ? "var(--text-primary)"
-                : "var( --text-tertiary)",
-          }}
-        >
-          Мои посты
-        </button>
-        <button
-          onClick={() => setActiveTab("reposts")}
-          style={{
-            background: "none",
-            border: "none",
-            fontSize: 16,
-            cursor: "pointer",
-            fontWeight: activeTab === "reposts" ? 700 : 400,
-            color:
-              activeTab === "reposts"
-                ? "var(--text-primary)"
-                : "var( --text-tertiary)",
-          }}
-        >
-          Мои репосты
-        </button>
-      </div>
-      {loadingPosts && <div className={styles.empty}>Загрузка...</div>}
-
-      {!loadingPosts && posts.length === 0 && (
-        <div className={styles.empty}>
-          Ты ещё ничего не публиковал.
-          <br />
-          Нажми «+ Создать», чтобы сделать первую запись.
         </div>
       )}
 
-      {!loadingPosts &&
-        posts.map((p) => (
-          <PostCard
-            key={p._id}
-            post={p}
-            onDelete={(id) =>
-              setPosts((prev) => prev.filter((post) => post._id !== id))
-            } // <--- И ВОТ ЭТО
-          />
-        ))}
+      {/* ТЕМА */}
+      <div className={styles.themeRow}>
+        <div className={styles.themeLabelWrap}>
+          {theme === "dark" ? <Moon size={20} /> : <Sun size={20} />}
+          <span className={styles.themeLabel}>Тёмная тема</span>
+        </div>
+        <button
+          className={`${styles.switch} ${theme === "dark" ? styles.switchActive : ""}`}
+          onClick={toggleTheme}
+        >
+          <div className={styles.switchCircle} />
+        </button>
+      </div>
+
+      {/* ВКЛАДКИ */}
+      <div className={styles.tabs}>
+        <button
+          className={`${styles.tab} ${activeTab === "posts" ? styles.tabActive : ""}`}
+          onClick={() => setActiveTab("posts")}
+        >
+          Ветки
+        </button>
+        <button
+          className={`${styles.tab} ${activeTab === "reposts" ? styles.tabActive : ""}`}
+          onClick={() => setActiveTab("reposts")}
+        >
+          Репосты
+        </button>
+      </div>
+
+      {/* СПИСОК ПОСТОВ */}
+      <div>
+        {loadingPosts ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : posts.length === 0 ? (
+          <div className={styles.empty}>Здесь пока пусто</div>
+        ) : (
+          posts.map((p) => (
+            <PostCard
+              key={p._id}
+              post={p}
+              onDelete={(id) =>
+                setPosts((prev) => prev.filter((post) => post._id !== id))
+              }
+            />
+          ))
+        )}
+      </div>
+
+      {/* МОДАЛКА ПОДПИСЧИКОВ */}
+      {modalData && (
+        <UsersListModal
+          title={modalData.title}
+          users={modalData.users}
+          onClose={() => setModalData(null)}
+        />
+      )}
     </div>
   );
 };

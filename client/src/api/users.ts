@@ -23,7 +23,15 @@ export const updateMe = async (payload: {
   const { data } = await api.patch<{ user: AuthUser }>("/users/me", payload);
   return data.user;
 };
+export const getFollowers = async (userId: string): Promise<PublicUser[]> => {
+  const { data } = await api.get(`/users/${userId}/followers`);
+  return data;
+};
 
+export const getFollowing = async (userId: string): Promise<PublicUser[]> => {
+  const { data } = await api.get(`/users/${userId}/following`);
+  return data;
+};
 export const getUserProfile = async (id: string): Promise<PublicUser> => {
   const { data } = await api.get<{ user: PublicUser }>(`/users/${id}`);
   return data.user;

@@ -1,42 +1,50 @@
 .wrapper {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-color);
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  flex: 1; /* <-- ДОБАВИЛИ: растягиваем на всю высоту */
 }
 
 .title {
   font-size: 18px;
   font-weight: 700;
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   color: var(--text-primary);
 }
-
 .list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 20px;
+  flex: 1;
 }
-
 .item {
   display: flex;
   gap: 12px;
+  position: relative;
+}
+
+.avatarCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
+  flex-shrink: 0;
 }
 
 .avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--tertiary); /* Фиолетовый, как в профиле */
+  background: var(--tertiary);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
   font-weight: 700;
-  flex-shrink: 0;
   overflow: hidden;
   text-decoration: none;
+  z-index: 2;
 }
 
 .avatar img {
@@ -45,65 +53,203 @@
   object-fit: cover;
 }
 
-.body {
+.threadLine {
+  width: 2px;
+  background: var(--border-dark);
+  flex-grow: 1;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+}
+
+.item:last-child .threadLine {
+  display: none;
+}
+
+.contentCol {
   flex: 1;
   min-width: 0;
-  background: var(--bg-body); /* Легкий фон для блока комментария */
-  padding: 12px 16px;
-  border-radius: 0 16px 16px 16px; /* Красивое Bento-скругление */
-  border: 1px solid var(--border-color);
+  padding-bottom: 20px;
 }
 
 .head {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  flex-wrap: wrap;
 }
 
-.name {
-  font-size: 14px;
-  font-weight: 600;
+.username {
+  font-size: 15px;
+  font-weight: 700;
   color: var(--text-primary);
   text-decoration: none;
 }
-
-.name:hover {
-  color: var(--accent);
+.username:hover {
+  text-decoration: underline;
 }
-
 .time {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-tertiary);
 }
 
 .text {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-  color: var(--text-secondary); /* Светло-серый, чтобы было видно! */
-  margin: 0;
+  color: var(--text-primary);
+  margin: 0 0 12px;
   word-break: break-word;
 }
 
-.deleteBtn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text-tertiary);
-  font-size: 12px;
-  padding: 2px 6px;
-  border-radius: 6px;
-  margin-left: auto; /* Прижимаем кнопку удаления к правому краю */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.deleteBtn:hover {
-  background: var(--danger-bg);
+.actionBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px;
+  transition: color var(--transition-fast);
+}
+
+.actionBtn:hover {
+  color: var(--text-primary);
+}
+.actionBtn:hover svg.lucide-heart {
   color: var(--danger);
 }
+.likeActive {
+  color: var(--danger) !important;
+}
+.likeActive svg {
+  color: var(--danger);
+}
+
+.menuWrap {
+  position: relative;
+  margin-left: auto;
+}
+.moreBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.moreBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  min-width: 140px;
+  z-index: 20;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+.menuItem:hover {
+  background: var(--bg-hover);
+}
+.menuItemDanger {
+  color: var(--danger);
+}
+.menuItemDanger:hover {
+  background: var(--danger-bg);
+}
+
+.editBox {
+  margin: 8px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.editInput {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent);
+  background: var(--bg-body);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 60px;
+  outline: none;
+}
+.editActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.saveBtn {
+  padding: 6px 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cancelBtn {
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formWrapper {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg-body);
+  padding: 12px 0 20px;
+  border-top: 1px solid var(--border-color);
+  z-index: 10;
+}
+
 .form {
   display: flex;
   gap: 12px;
-  align-items: flex-end; /* Прижимаем кнопку к низу инпута */
+  align-items: flex-end;
 }
 
 .input {
@@ -112,19 +258,14 @@
   max-height: 120px;
   padding: 12px 16px;
   border: 1px solid var(--border-dark);
-  border-radius: var(--radius-md);
-  font-size: 14px;
+  border-radius: var(--radius-xl);
+  font-size: 15px;
   font-family: inherit;
-  resize: none; /* <-- Убирает тот самый уродливый уголок в углу */
+  resize: none;
   outline: none;
-  background: var(--bg-body);
+  background: var(--bg-surface);
   color: var(--text-primary);
   transition: border-color var(--transition-fast);
-  line-height: 1.4;
-}
-
-.input::placeholder {
-  color: var(--text-tertiary);
 }
 
 .input:focus {
@@ -135,61 +276,76 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px; /* Фиксированная ширина */
-  height: 44px; /* Фиксированная высота */
-  border-radius: 50%; /* Круглая кнопка */
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   background: var(--accent);
   color: var(--accent-text);
   border: none;
   cursor: pointer;
   transition: all var(--transition-fast);
-  flex-shrink: 0; /* Запрещаем кнопке сжиматься */
-  box-shadow: 0 4px 15px rgba(196, 240, 77, 0.2);
+  flex-shrink: 0;
 }
-
-.submit:hover:not(:disabled) {
-  background: var(--accent-hover);
-  transform: scale(1.05);
-}
-
 .submit:disabled {
   background: var(--bg-active);
   color: var(--text-tertiary);
-  box-shadow: none;
   cursor: default;
-  transform: none;
+}
+
+.empty {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  padding: 20px 0;
+  text-align: center;
 }
 .login {
   text-align: center;
   font-size: 14px;
   color: var(--text-secondary);
   padding: 16px;
-  background: var(--bg-body);
+  background: var(--bg-surface);
   border-radius: var(--radius-md);
-  border: 1px dashed var(--border-dark);
 }
-
 .login a {
   color: var(--accent);
   font-weight: 600;
   text-decoration: none;
 }
 
-.login a:hover {
-  text-decoration: underline;
-}
-
-.empty {
-  font-size: 14px;
-  color: var(--text-tertiary);
-  padding: 12px 0;
-}
-
+/* =========================================
+   АДАПТИВ ДЛЯ МОБИЛОК
+   ========================================= */
 @media (max-width: 480px) {
-  .wrapper {
-    padding: 16px 12px; /* Уменьшаем отступы самого блока комментариев */
+  .item {
+    gap: 8px; /* Меньше отступ между аватаркой и текстом комментария */
   }
+
+  .avatarCol {
+    width: 32px;
+  } /* Колонка с аватаркой тоньше */
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .contentCol {
+    padding-bottom: 16px; /* Меньше отступ снизу */
+  }
+
+  .actions {
+    gap: 12px; /* Иконки лайка и ответа ближе друг к другу */
+  }
+
+  .formWrapper {
+    padding-bottom: calc(
+      16px + env(safe-area-inset-bottom)
+    ); /* Учитываем полоску iPhone */
+  }
+
   .input {
-    padding: 10px 14px; /* Чуть меньше отступ внутри инпута */
+    font-size: 14px;
+    padding: 10px 14px;
   }
 }

@@ -4,6 +4,7 @@ export interface IComment extends Document {
   post: Types.ObjectId;
   author: Types.ObjectId;
   text: string;
+  likes: Types.ObjectId[]; // <-- Обязательно
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,6 +19,7 @@ const CommentSchema: Schema = new Schema(
     },
     author: { type: Schema.Types.ObjectId, ref: "User", required: true },
     text: { type: String, required: true, trim: true, maxlength: 1000 },
+    likes: [{ type: Schema.Types.ObjectId, ref: "User" }], // <-- Обязательно
   },
   { timestamps: true },
 );

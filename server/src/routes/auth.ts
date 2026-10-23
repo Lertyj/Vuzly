@@ -28,6 +28,8 @@ const publicUser = (user: any) => ({
   email: user.email,
   avatarUrl: user.avatarUrl,
   role: user.role,
+  followersCount: user.followers?.length || 0,
+  followingCount: user.following?.length || 0,
 });
 
 // --- Классическая регистрация ---
@@ -116,6 +118,31 @@ router.post("/verify", async (req: Request, res: Response) => {
   }
 });
 
+router.post(
+  "/become-admin",
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const { code } = req.body;
+      if (!code) return res.status(400).json({ message: "Введите код" });
+
+      if (code !== process.env.ADMIN_SECRET_CODE) {
+        return res.status(403).json({ message: "Неверный секретный код" });
+      }
+
+      const user = await User.findById(req.user!._id);
+      if (!user)
+        return res.status(404).json({ message: "Пользователь не найден" });
+
+      user.role = "admin";
+      await user.save();
+
+      res.json({ user: publicUser(user) });
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
 // --- Классический вход ---
 router.post(
   "/login",

@@ -11,7 +11,7 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
       .sort({ createdAt: -1 })
       .limit(50)
       .lean()
-      .populate("sender", "name email avatarUrl")
+      .populate("sender", "name username avatarUrl") // <-- Добавили username
       .populate("post", "title category imageUrl");
 
     res.json(notifications);

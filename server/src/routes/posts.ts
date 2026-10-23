@@ -24,12 +24,15 @@ const serializePost = (
   currentUserId?: string,
   savedPosts?: string[],
   repostedOriginalIds?: string[],
+  following?: string[],
 ) => {
   const obj = post.toObject ? post.toObject() : post;
   const likes: string[] = (obj.likes || []).map((id: any) => id.toString());
   const isSaved = savedPosts ? savedPosts.includes(obj._id.toString()) : false;
+  const isFollowingAuthor = following
+    ? following.includes(obj.author?._id?.toString())
+    : false;
 
-  // Проверяем, репостил ли текущий юзер этот пост
   const originalId = obj.originalPost
     ? (obj.originalPost._id || obj.originalPost).toString()
     : obj._id.toString();
@@ -43,7 +46,8 @@ const serializePost = (
     likesCount: likes.length,
     isLiked: currentUserId ? likes.includes(currentUserId) : false,
     isSaved,
-    isReposted,
+    isReposted, // ...
+    isFollowingAuthor, // <-- Отдаем на фронт
   };
 };
 
@@ -74,7 +78,6 @@ const buildSort = (sort?: string): Record<string, 1 | -1> => {
   return { createdAt: -1 };
 };
 
-// Хелпер для получения массива ID постов, которые репостнул текущий юзер
 const getRepostedIds = async (userId?: string) => {
   if (!userId) return [];
   const reposts = await Post.find({
@@ -95,6 +98,8 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
     const isFirstPage = page === 1;
 
     const cacheKey = `posts:all:${req.query.category || "all"}:${req.query.search || ""}:${req.query.tag || ""}:${req.query.minPrice || ""}:${req.query.maxPrice || ""}:${req.query.sort || "new"}`;
+    const following =
+      req.user?.following?.map((id: any) => id.toString()) || [];
 
     let rawPosts: any[] = [];
     let totalCount = 0;
@@ -116,10 +121,10 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
           .limit(limit)
           .select(POST_FIELDS)
           .lean()
-          .populate("author", "name email avatarUrl")
+          .populate("author", "name username avatarUrl") // <-- Добавили username
           .populate({
             path: "originalPost",
-            populate: { path: "author", select: "name email avatarUrl" },
+            populate: { path: "author", select: "name username avatarUrl" },
           }),
         Post.countDocuments(filter),
       ]);
@@ -136,7 +141,7 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
 
     res.json({
       posts: rawPosts.map((p) =>
-        serializePost(p, userId, savedPosts, repostedIds),
+        serializePost(p, userId, savedPosts, repostedIds, following),
       ),
       total: totalCount,
       page,
@@ -156,6 +161,8 @@ router.get(
     try {
       const cacheKey = `posts:recommended`;
       let rawPosts = cache.get<any[]>(cacheKey);
+      const following =
+        req.user?.following?.map((id: any) => id.toString()) || [];
 
       if (!rawPosts) {
         rawPosts = await Post.find({ originalPost: null })
@@ -163,10 +170,10 @@ router.get(
           .limit(20)
           .select(POST_FIELDS)
           .lean()
-          .populate("author", "name email avatarUrl")
+          .populate("author", "name username avatarUrl")
           .populate({
             path: "originalPost",
-            populate: { path: "author", select: "name email avatarUrl" },
+            populate: { path: "author", select: "name username avatarUrl" },
           });
         cache.set(cacheKey, rawPosts, 600);
       }
@@ -178,7 +185,7 @@ router.get(
 
       res.json({
         posts: rawPosts.map((p) =>
-          serializePost(p, userId, savedPosts, repostedIds),
+          serializePost(p, userId, savedPosts, repostedIds, following),
         ),
         hasMore: false,
       });
@@ -196,15 +203,17 @@ router.get("/mine", requireAuth, async (req: Request, res: Response) => {
       type === "reposts"
         ? { author: req.user!._id, originalPost: { $ne: null } }
         : { author: req.user!._id, originalPost: null };
+    const following =
+      req.user?.following?.map((id: any) => id.toString()) || [];
 
     const posts = await Post.find(filter)
       .sort({ createdAt: -1 })
       .select(POST_FIELDS)
       .lean()
-      .populate("author", "name email avatarUrl")
+      .populate("author", "name username avatarUrl")
       .populate({
         path: "originalPost",
-        populate: { path: "author", select: "name email avatarUrl" },
+        populate: { path: "author", select: "name username avatarUrl" },
       });
 
     const userId = req.user!._id.toString();
@@ -212,7 +221,9 @@ router.get("/mine", requireAuth, async (req: Request, res: Response) => {
       req.user!.savedPosts?.map((id: any) => id.toString()) || [];
     const repostedIds = await getRepostedIds(userId);
     res.json(
-      posts.map((p) => serializePost(p, userId, savedPosts, repostedIds)),
+      posts.map((p) =>
+        serializePost(p, userId, savedPosts, repostedIds, following),
+      ),
     );
   } catch (err) {
     res.status(500).json({ message: (err as Error).message });
@@ -228,6 +239,8 @@ router.get("/following", requireAuth, async (req: Request, res: Response) => {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
     const skip = (page - 1) * limit;
+    const following =
+      req.user?.following?.map((id: any) => id.toString()) || [];
 
     const filter = buildFilter(req.query, {
       author: { $in: me.following },
@@ -240,10 +253,10 @@ router.get("/following", requireAuth, async (req: Request, res: Response) => {
         .limit(limit)
         .select(POST_FIELDS)
         .lean()
-        .populate("author", "name email avatarUrl")
+        .populate("author", "name username avatarUrl")
         .populate({
           path: "originalPost",
-          populate: { path: "author", select: "name email avatarUrl" },
+          populate: { path: "author", select: "name username avatarUrl" },
         }),
       Post.countDocuments(filter),
     ]);
@@ -255,7 +268,7 @@ router.get("/following", requireAuth, async (req: Request, res: Response) => {
 
     res.json({
       posts: posts.map((p) =>
-        serializePost(p, userId, savedPosts, repostedIds),
+        serializePost(p, userId, savedPosts, repostedIds, following),
       ),
       total: totalCount,
       page,
@@ -282,16 +295,18 @@ router.get(
 
       const cacheKey = `posts:user:${userIdParam}:${type}`;
       let rawPosts = cache.get<any[]>(cacheKey);
+      const following =
+        req.user?.following?.map((id: any) => id.toString()) || [];
 
       if (!rawPosts) {
         rawPosts = await Post.find(filter)
           .sort({ createdAt: -1 })
           .select(POST_FIELDS)
           .lean()
-          .populate("author", "name email avatarUrl")
+          .populate("author", "name username avatarUrl")
           .populate({
             path: "originalPost",
-            populate: { path: "author", select: "name email avatarUrl" },
+            populate: { path: "author", select: "name username avatarUrl" },
           });
         cache.set(cacheKey, rawPosts);
       }
@@ -301,7 +316,9 @@ router.get(
         req.user?.savedPosts?.map((id: any) => id.toString()) || [];
       const repostedIds = await getRepostedIds(userId);
       res.json(
-        rawPosts.map((p) => serializePost(p, userId, savedPosts, repostedIds)),
+        rawPosts.map((p) =>
+          serializePost(p, userId, savedPosts, repostedIds, following),
+        ),
       );
     } catch (err) {
       res.status(500).json({ message: (err as Error).message });
@@ -320,20 +337,24 @@ router.get("/:id", optionalAuth, async (req: Request, res: Response) => {
       rawPost = await Post.findById(postId)
         .select(POST_FIELDS)
         .lean()
-        .populate("author", "name email avatarUrl")
+        .populate("author", "name username avatarUrl")
         .populate({
           path: "originalPost",
-          populate: { path: "author", select: "name email avatarUrl" },
+          populate: { path: "author", select: "name username avatarUrl" },
         });
       if (!rawPost) return res.status(404).json({ message: "Пост не найден" });
       cache.set(cacheKey, rawPost);
     }
+    const following =
+      req.user?.following?.map((id: any) => id.toString()) || [];
 
     const userId = req.user?._id.toString();
     const savedPosts =
       req.user?.savedPosts?.map((id: any) => id.toString()) || [];
     const repostedIds = await getRepostedIds(userId);
-    res.json(serializePost(rawPost, userId, savedPosts, repostedIds));
+    res.json(
+      serializePost(rawPost, userId, savedPosts, repostedIds, following),
+    );
   } catch (err) {
     res.status(500).json({ message: (err as Error).message });
   }
@@ -356,7 +377,10 @@ router.post(
         tags: tags || [],
         author: req.user!._id,
       });
-      const populated = await post.populate("author", "name email avatarUrl");
+      const populated = await post.populate(
+        "author",
+        "name username avatarUrl",
+      );
       invalidatePostsCache();
       logAction(req, "create_post", { postId: post._id, title });
       res.status(201).json(serializePost(populated, req.user!._id.toString()));
@@ -366,7 +390,7 @@ router.post(
   },
 );
 
-// POST /api/posts/:id/repost (ТЕПЕРЬ Toggle)
+// POST /api/posts/:id/repost
 router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
   try {
     const original = await Post.findById(req.params.id);
@@ -382,13 +406,11 @@ router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
     });
 
     if (existingRepost) {
-      // Если репост уже есть — удаляем его
       await existingRepost.deleteOne();
       invalidatePostsCache();
       return res.json({ isReposted: false });
     }
 
-    // Если нет — создаем
     await Post.create({
       title: original.title,
       description: original.description,
@@ -416,9 +438,12 @@ router.patch(
     try {
       const post = await Post.findById(req.params.id);
       if (!post) return res.status(404).json({ message: "Пост не найден" });
-      if (post.author.toString() !== req.user!._id.toString())
+      if (
+        post.author.toString() !== req.user!._id.toString() &&
+        req.user!.role !== "admin"
+      ) {
         return res.status(403).json({ message: "Нет прав" });
-
+      }
       const { title, description, category, price, imageUrl, tags } = req.body;
       if (title !== undefined) post.title = title;
       if (description !== undefined) post.description = description;
@@ -428,7 +453,10 @@ router.patch(
       if (tags !== undefined) post.tags = tags;
 
       await post.save();
-      const populated = await post.populate("author", "name email avatarUrl");
+      const populated = await post.populate(
+        "author",
+        "name username avatarUrl",
+      );
       invalidatePostsCache();
       res.json(serializePost(populated, req.user!._id.toString()));
     } catch (err) {
@@ -442,8 +470,12 @@ router.delete("/:id", requireAuth, async (req: Request, res: Response) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Пост не найден" });
-    if (post.author.toString() !== req.user!._id.toString())
+    if (
+      post.author.toString() !== req.user!._id.toString() &&
+      req.user!.role !== "admin"
+    ) {
       return res.status(403).json({ message: "Нет прав" });
+    }
 
     await post.deleteOne();
     await Comment.deleteMany({ post: post._id });
@@ -490,6 +522,7 @@ router.post("/:id/like", requireAuth, async (req: Request, res: Response) => {
 });
 
 // GET /api/posts/:id/comments
+// GET /api/posts/:id/comments
 router.get(
   "/:id/comments",
   optionalAuth,
@@ -497,28 +530,37 @@ router.get(
     try {
       const postId = req.params.id as string;
       const cacheKey = `comments:${postId}`;
+
+      cache.del(cacheKey); // Сбрасываем кэш, чтобы всегда тянуть свежее из БД
+
       let comments = cache.get<any[]>(cacheKey);
 
       if (!comments) {
         comments = await Comment.find({ post: postId })
           .sort({ createdAt: 1 })
           .lean()
-          .populate("author", "name email avatarUrl");
+          .populate("author", "name username avatarUrl");
         cache.set(cacheKey, comments);
       }
 
       const userId = req.user?._id.toString();
-      const result = comments.map((c: any) => ({
-        ...c,
-        isMine: userId ? c.author?._id?.toString() === userId : false,
-      }));
+      const result = comments.map((c: any) => {
+        const likes = (c.likes || []).map((id: any) => id.toString());
+        return {
+          ...c,
+          likes: undefined,
+          likesCount: likes.length,
+          isLiked: userId ? likes.includes(userId) : false,
+          isMine: userId ? c.author?._id?.toString() === userId : false,
+        };
+      });
+
       res.json(result);
     } catch (err) {
       res.status(500).json({ message: (err as Error).message });
     }
   },
 );
-
 // POST /api/posts/:id/comments
 router.post(
   "/:id/comments",
@@ -545,12 +587,18 @@ router.post(
 
       const populated = await comment.populate(
         "author",
-        "name email avatarUrl",
+        "name username avatarUrl",
       );
       invalidateCommentsCache(post._id.toString());
       invalidatePostsCache();
 
-      res.status(201).json({ ...populated.toObject(), isMine: true });
+      // ВАЖНО: отдаем isMine, likesCount и isLiked
+      res.status(201).json({
+        ...populated.toObject(),
+        isMine: true,
+        likesCount: 0, // <-- Вот этот фикс
+        isLiked: false, // <-- И этот
+      });
     } catch (err) {
       res.status(400).json({ message: (err as Error).message });
     }

@@ -46,7 +46,6 @@ const Verify: React.FC = () => {
           return prev - 1;
         });
       }, 1000);
-      alert("Новый код отправлен!");
     } catch (err: any) {
       setError("Не удалось отправить код заново");
     }

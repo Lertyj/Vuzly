@@ -1,274 +1,151 @@
-.card {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  margin-bottom: 20px;
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-dark);
-}
-
-.header {
+/* =========================================
+   СТИЛИ ДЛЯ ЛЕНТЫ (Основные)
+   ========================================= */
+.post {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-  gap: 16px;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  background: transparent;
+  transition: background var(--transition-fast);
 }
 
-/* Убираем подчеркивание у ссылки заголовка */
-.titleLink {
-  text-decoration: none;
-  color: inherit;
+.post:hover {
+  background: rgba(255, 255, 255, 0.02);
 }
 
-.title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0;
-  color: var(--text-primary);
-  line-height: 1.3;
-  word-break: break-word;
-}
-
-.titleLink:hover .title {
-  color: var(--accent);
-}
-
-.category {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: var(--radius-round);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
   flex-shrink: 0;
 }
 
-.categoryJob {
+.avatarWrapper {
+  position: relative;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   background: var(--tertiary);
   color: #fff;
-}
-.categoryFood {
-  background: var(--danger);
-  color: #fff;
-}
-.categoryFun {
-  background: var(--accent);
-  color: var(--accent-text);
-}
-.categoryTeammate {
-  background: #3a3a3c;
-  color: #fff;
-}
-
-.image {
-  width: 100%;
-  height: 220px;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-  margin-bottom: 16px;
-  display: block;
-}
-
-.description {
-  font-size: 15px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  margin: 0 0 20px;
-  word-break: break-word;
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-color);
-  flex-wrap: wrap; /* Чтобы кнопки не наезжали на автора */
-  gap: 12px;
-}
-
-.footerRight {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-direction: row;
-  justify-content: flex-end;
-}
-
-/* Обновляем стиль ссылки на автора (делаем флекс-контейнером) */
-.authorLink {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 500;
-  transition: color var(--transition-fast);
-}
-
-.authorLink:hover {
-  color: var(--text-primary);
-}
-
-/* Кружок с аватаркой или буквой */
-.authorAvatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--bg-active); /* Серый фон, если нет фото */
-  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
   font-weight: 700;
+  font-size: 16px;
   overflow: hidden;
-  flex-shrink: 0;
 }
 
-.authorAvatar img {
+.avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Имя автора */
-.authorName {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 150px; /* Чтобы длинные имена не ломали футер */
+/* Плюсик подписки */
+.followBtn {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 2px solid var(--bg-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+  z-index: 10;
 }
 
-.price {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--accent);
-  margin-right: 8px;
+.followBtn:hover {
+  transform: scale(1.1);
 }
 
-/* Кнопки действий (Лайк, Сохранение, Репост, Комментарии) */
-.actionBtn,
-.commentsLink {
+.rightCol {
+  flex: 1;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.headInfo {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--bg-hover);
-  border: none;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.authorName {
+  font-size: 15px;
+  font-weight: 700;
   color: var(--text-primary);
-  transition: all var(--transition-fast);
   text-decoration: none;
 }
 
-.actionBtn:hover,
-.commentsLink:hover {
-  background: var(--bg-active);
+.authorName:hover {
+  text-decoration: underline;
 }
 
-.likeBtnActive {
-  color: var(--danger);
-  background: var(--danger-bg);
-}
-.likeBtnActive:hover {
-  background: rgba(255, 122, 0, 0.25);
-}
-
-.saveBtnActive {
-  color: var(--accent);
-  background: rgba(196, 240, 77, 0.15);
-}
-.saveBtnActive:hover {
-  background: rgba(196, 240, 77, 0.25);
-}
-
-/* Меню (три точки) */
-.menuWrap {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.menuBtn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  transition: background var(--transition-fast);
-}
-
-.menuBtn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-
-.menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 8px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  min-width: 160px;
-  z-index: 20;
-  overflow: hidden;
-}
-
-.menuItem {
-  padding: 12px 16px;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  color: var(--text-primary);
-  cursor: pointer;
+.time {
   font-size: 14px;
-  transition: background var(--transition-fast);
+  color: var(--text-tertiary);
 }
 
-.menuItem:hover {
-  background: var(--bg-hover);
+.contentLink {
+  text-decoration: none;
+  color: inherit;
+  display: block;
 }
 
-.menuItemDanger {
-  color: var(--danger);
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--text-primary);
 }
 
-/* Активный репост (фиолетовый) */
-.repostBtnActive {
-  color: var(--tertiary);
-  background: var(--tertiary-bg);
+.description {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+  word-break: break-word;
 }
 
-.repostBtnActive:hover {
-  background: rgba(145, 66, 200, 0.25);
+.image {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  margin-bottom: 12px;
 }
 
-/* Теги (синеватый стиль) */
+/* ТЕГИ */
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
 .tag {
   font-size: 12px;
-  color: #60a5fa; /* Светло-синий текст */
-  background: rgba(59, 130, 246, 0.15); /* Полупрозрачный синий фон */
+  color: var(--tertiary);
+  background: var(--tertiary-bg);
   padding: 4px 10px;
   border-radius: 12px;
   font-weight: 600;
@@ -278,50 +155,219 @@
 }
 
 .tag:hover {
-  background: rgba(59, 130, 246, 0.3); /* Чуть темнее при наведении */
+  background: rgba(145, 66, 200, 0.25);
 }
 
+/* КНОПКИ ДЕЙСТВИЙ */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.leftActions {
+  display: flex;
+  gap: 20px;
+}
+
+.rightActions {
+  display: flex;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  text-decoration: none;
+}
+
+.actionBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.actionBtn:hover svg.lucide-heart {
+  color: var(--danger);
+}
+.actionBtn:hover svg.lucide-message-circle {
+  color: var(--tertiary);
+}
+.actionBtn:hover svg.lucide-repeat {
+  color: var(--accent);
+}
+
+.likeActive {
+  color: var(--danger) !important;
+}
+.likeActive svg {
+  color: var(--danger);
+}
+.repostActive {
+  color: var(--tertiary) !important;
+}
+.repostActive svg {
+  color: var(--tertiary);
+}
+.saveActive {
+  color: var(--accent) !important;
+}
+.saveActive svg {
+  color: var(--accent);
+}
+
+/* МЕНЮ (ТРИ ТОЧКИ) */
+.menuWrap {
+  position: relative;
+  margin-left: auto;
+}
+.menuBtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  padding: 4px;
+  border-radius: 50%;
+}
+.menuBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  min-width: 160px;
+  z-index: 20;
+  overflow: hidden;
+}
+.menuItem {
+  padding: 12px 16px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 14px;
+}
+.menuItem:hover {
+  background: var(--bg-hover);
+}
+.menuItemDanger {
+  color: var(--danger);
+}
+
+/* =========================================
+   СТИЛИ ДЛЯ СТРАНИЦЫ ПОСТА (isDetailedView)
+   ========================================= */
+.postDetailed {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0 0 0; /* Сверху отступ, по бокам нет */
+  border-bottom: none;
+  background: transparent;
+}
+
+/* Шапка: Аватарка + Имя в одну строку */
+.headerDetailed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px; /* Отступы только внутри шапки */
+  margin-bottom: 12px;
+}
+
+/* Текст и картинка */
+.contentDetailed {
+  padding: 0 16px; /* Отступы для текста */
+  margin-bottom: 16px;
+}
+
+.descriptionDetailed {
+  font-size: 17px; /* Текст чуть крупнее на странице поста */
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin: 0 0 16px;
+  word-break: break-word;
+}
+
+/* Картинка от края до края */
+.imageDetailed {
+  width: 100%; /* Убрали растягивание на всю ширину */
+  max-height: 450px; /* Ограничили высоту */
+  object-fit: cover;
+  border-radius: var(--radius-md); /* Вернули скругленные углы */
+  border: 1px solid var(--border-color); /* Добавили рамку как в ленте */
+  margin-bottom: 16px;
+  display: block;
+}
+
+/* Кнопки снизу */
+.actionsDetailed {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* =========================================
+   АДАПТИВ ДЛЯ МОБИЛОК
+   ========================================= */
 @media (max-width: 480px) {
-  .card {
-    padding: 16px 12px; /* Уменьшили внутренние отступы карточки */
-    border-radius: var(--radius-md);
+  .post {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .followBtn {
+    width: 20px;
+    height: 20px;
+    bottom: -4px;
+    right: -4px;
   }
 
   .title {
-    font-size: 17px;
+    font-size: 15px;
   }
-
-  .image {
-    height: 180px;
-    margin-bottom: 12px;
-  }
-
   .description {
     font-size: 14px;
-    margin-bottom: 12px;
   }
 
-  /* Футер: разрешаем перенос, но делаем его аккуратным */
-  .footer {
-    flex-direction: column;
-    align-items: flex-start;
+  .leftActions {
     gap: 12px;
   }
 
-  .footerRight {
-    width: 100%;
-    border-top: 1px solid var(--border-color);
-    padding-top: 12px;
+  .actionBtn {
+    padding: 4px;
+    font-size: 13px;
   }
 
-  /* Скрываем цену на мобилке, если она мешает (или оставляй) */
-  .price {
+  .actionBtn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .descriptionDetailed {
     font-size: 16px;
-  }
-
-  /* Уменьшаем кнопки */
-  .actionBtn,
-  .commentsLink {
-    padding: 8px;
   }
 }
