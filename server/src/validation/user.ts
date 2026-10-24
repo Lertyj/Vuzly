@@ -12,6 +12,10 @@ export const updateMeSchema = z.object({
     .optional(), // <-- ДОБАВИЛИ
   email: z.string().trim().toLowerCase().email().optional(),
   avatarUrl: z.string().url().optional().or(z.literal("")),
+  bio: z
+    .string()
+    .max(160, "Описание не должно превышать 160 символов")
+    .optional(), // <-- ДОБАВИЛИ
 });
 
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;

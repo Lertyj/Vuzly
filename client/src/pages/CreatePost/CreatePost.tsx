@@ -1,30 +1,43 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPost, PostCategory, CATEGORY_LABELS } from "../../api/posts";
-import styles from "./CreatePost.module.css";
 import ImageUploader from "../../components/ImageUploader/ImageUploader";
+import { useAuth } from "../../context/AuthContext"; // <-- ДОБАВИЛИ ИМПОРТ
+import styles from "./CreatePost.module.css";
 
-const CATEGORIES: PostCategory[] = ["job", "food", "fun", "teammate"];
+const CATEGORIES: PostCategory[] = [
+  "job",
+  "food",
+  "fun",
+  "teammate",
+  "general",
+];
 
 const CreatePost: React.FC = () => {
   const navigate = useNavigate();
-
+  const { user } = useAuth(); // <-- ДОБАВИЛИ ХУК
+  const [address, setAddress] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<PostCategory>("job");
+  const [category, setCategory] = useState<PostCategory>("general");
+
   const [price, setPrice] = useState("");
+  const [salaryMin, setSalaryMin] = useState("");
+  const [salaryMax, setSalaryMax] = useState("");
+  const [discount, setDiscount] = useState("");
+  const [budget, setBudget] = useState("");
+
   const [imageUrl, setImageUrl] = useState("");
+  const [tags, setTags] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [tags, setTags] = useState(""); // <-- должно быть пустой строкой, а не post.tags
+
   const validate = (): boolean => {
     const e: Record<string, string> = {};
     if (title.trim().length < 3) e.title = "Заголовок минимум 3 символа";
     if (description.trim().length < 5)
       e.description = "Описание минимум 5 символов";
-    if (price && Number(price) < 0)
-      e.price = "Цена не может быть отрицательной";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -40,12 +53,24 @@ const CreatePost: React.FC = () => {
         title: title.trim(),
         description: description.trim(),
         category,
-        price: price ? Number(price) : undefined,
-        imageUrl: imageUrl.trim() || undefined,
         tags: tags
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
+        imageUrl: imageUrl.trim() || undefined,
+        ...(category === "general" && {
+          price: price ? Number(price) : undefined,
+        }),
+        ...(category === "job" && {
+          salaryMin: salaryMin ? Number(salaryMin) : undefined,
+          salaryMax: salaryMax ? Number(salaryMax) : undefined,
+        }),
+        ...(category === "food" || category === "fun"
+          ? { address: address.trim() || undefined }
+          : {}),
+        ...(category === "fun"
+          ? { discount: discount.trim() || undefined }
+          : {}),
       });
       navigate("/");
     } catch (err: any) {
@@ -103,30 +128,87 @@ const CreatePost: React.FC = () => {
             value={category}
             onChange={(e) => setCategory(e.target.value as PostCategory)}
           >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_LABELS[c]}
-              </option>
-            ))}
+            <option value="general">Общее</option>
+            <option value="teammate">Тиммейты</option>
+            {["company", "admin"].includes(user?.role || "") && (
+              <option value="job">Работа</option>
+            )}
+            {["entrepreneur", "admin"].includes(user?.role || "") && (
+              <option value="food">Еда</option>
+            )}
+            {["event_entrepreneur", "admin"].includes(user?.role || "") && (
+              <option value="fun">Развлечения</option>
+            )}
           </select>
         </div>
 
-        <div className={styles.field}>
-          <label className={styles.label}>Цена (Br), необязательно</label>
-          <input
-            className={styles.input}
-            type="number"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            placeholder="Например: 500"
-          />
-          {errors.price && <div className={styles.error}>{errors.price}</div>}
-        </div>
+        {category === "general" && (
+          <div className={styles.field}>
+            <label className={styles.label}>Цена (Br), необязательно</label>
+            <input
+              className={styles.input}
+              type="number"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="0"
+            />
+          </div>
+        )}
+
+        {category === "job" && (
+          <>
+            <div className={styles.field}>
+              <label className={styles.label}>Зарплата от (Br)</label>
+              <input
+                className={styles.input}
+                type="number"
+                value={salaryMin}
+                onChange={(e) => setSalaryMin(e.target.value)}
+                placeholder="Необязательно"
+              />
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label}>Зарплата до (Br)</label>
+              <input
+                className={styles.input}
+                type="number"
+                value={salaryMax}
+                onChange={(e) => setSalaryMax(e.target.value)}
+                placeholder="Необязательно"
+              />
+            </div>
+          </>
+        )}
+
+        {(category === "food" || category === "fun") && (
+          <div className={styles.field}>
+            <label className={styles.label}>Адрес (для карт)</label>
+            <input
+              className={styles.input}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Город, улица, дом"
+            />
+          </div>
+        )}
+
+        {category === "fun" && (
+          <div className={styles.field}>
+            <label className={styles.label}>Скидка</label>
+            <input
+              className={styles.input}
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+              placeholder="Например: 20% или 10 Br"
+            />
+          </div>
+        )}
 
         <div className={styles.field}>
           <label className={styles.label}>Картинка, необязательно</label>
           <ImageUploader value={imageUrl} onChange={setImageUrl} />
         </div>
+
         <div className={styles.field}>
           <label className={styles.label}>Теги (через запятую)</label>
           <input
@@ -136,6 +218,7 @@ const CreatePost: React.FC = () => {
             placeholder="react, node, хакатон"
           />
         </div>
+
         <button className={styles.submit} type="submit" disabled={submitting}>
           {submitting ? "Публикуем..." : "Опубликовать"}
         </button>

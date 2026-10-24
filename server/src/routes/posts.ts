@@ -16,8 +16,9 @@ import { logAction } from "../utils/logger";
 
 const router = Router();
 
+// Обновили список полей, добавили новые
 const POST_FIELDS =
-  "title description category price imageUrl tags author likes commentsCount originalPost createdAt";
+  "title description category price salaryMin salaryMax discount budget address imageUrl tags author likes commentsCount originalPost createdAt";
 
 const serializePost = (
   post: any,
@@ -46,8 +47,8 @@ const serializePost = (
     likesCount: likes.length,
     isLiked: currentUserId ? likes.includes(currentUserId) : false,
     isSaved,
-    isReposted, // ...
-    isFollowingAuthor, // <-- Отдаем на фронт
+    isReposted,
+    isFollowingAuthor,
   };
 };
 
@@ -63,6 +64,8 @@ const buildFilter = (
     filter.$or = [{ title: rx }, { description: rx }];
   }
   if (query.tag) filter.tags = query.tag;
+
+  // Фильтр по цене (актуален для general, fun, job)
   if (query.minPrice || query.maxPrice) {
     filter.price = {};
     if (query.minPrice) filter.price.$gte = Number(query.minPrice);
@@ -121,7 +124,7 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
           .limit(limit)
           .select(POST_FIELDS)
           .lean()
-          .populate("author", "name username avatarUrl") // <-- Добавили username
+          .populate("author", "name username avatarUrl")
           .populate({
             path: "originalPost",
             populate: { path: "author", select: "name username avatarUrl" },
@@ -367,16 +370,69 @@ router.post(
   validate(createPostSchema),
   async (req: Request, res: Response) => {
     try {
-      const { title, description, category, price, imageUrl, tags } = req.body;
+      const {
+        title,
+        description,
+        category,
+        price,
+        salaryMin,
+        salaryMax,
+        discount,
+        budget,
+        address,
+        imageUrl,
+        tags,
+      } = req.body;
+
+      // ОБНОВЛЕННАЯ ПРОВЕРКА РОЛЕЙ
+      if (
+        category === "job" &&
+        req.user!.role !== "company" &&
+        req.user!.role !== "admin"
+      ) {
+        return res
+          .status(403)
+          .json({ message: "Только компании могут публиковать вакансии" });
+      }
+      if (
+        category === "food" &&
+        req.user!.role !== "entrepreneur" &&
+        req.user!.role !== "admin"
+      ) {
+        return res
+          .status(403)
+          .json({
+            message: "Только предприниматели могут публиковать предложения еды",
+          });
+      }
+      if (
+        category === "fun" &&
+        req.user!.role !== "event_entrepreneur" &&
+        req.user!.role !== "admin"
+      ) {
+        return res
+          .status(403)
+          .json({
+            message: "Только организаторы могут публиковать развлечения",
+          });
+      }
+      // Для general и teammate ограничений нет — может любой
+
       const post = await Post.create({
         title,
         description,
         category,
         price,
+        salaryMin,
+        salaryMax,
+        discount,
+        budget,
+        address,
         imageUrl,
         tags: tags || [],
         author: req.user!._id,
       });
+
       const populated = await post.populate(
         "author",
         "name username avatarUrl",
@@ -389,7 +445,6 @@ router.post(
     }
   },
 );
-
 // POST /api/posts/:id/repost
 router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
   try {
@@ -416,6 +471,10 @@ router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
       description: original.description,
       category: original.category,
       price: original.price,
+      salaryMin: original.salaryMin,
+      salaryMax: original.salaryMax,
+      discount: original.discount,
+      budget: original.budget,
       imageUrl: original.imageUrl,
       tags: original.tags,
       author: req.user!._id,
@@ -441,14 +500,32 @@ router.patch(
       if (
         post.author.toString() !== req.user!._id.toString() &&
         req.user!.role !== "admin"
-      ) {
+      )
         return res.status(403).json({ message: "Нет прав" });
-      }
-      const { title, description, category, price, imageUrl, tags } = req.body;
+
+      const {
+        title,
+        description,
+        category,
+        price,
+        salaryMin,
+        salaryMax,
+        discount,
+        budget,
+        address,
+        imageUrl,
+        tags,
+      } = req.body;
+
       if (title !== undefined) post.title = title;
       if (description !== undefined) post.description = description;
       if (category !== undefined) post.category = category;
       if (price !== undefined) post.price = price;
+      if (salaryMin !== undefined) post.salaryMin = salaryMin;
+      if (salaryMax !== undefined) post.salaryMax = salaryMax;
+      if (discount !== undefined) post.discount = discount;
+      if (budget !== undefined) post.budget = budget;
+      if (address !== undefined) post.address = address; // <-- СОХРАНЯЕМ
       if (imageUrl !== undefined) post.imageUrl = imageUrl;
       if (tags !== undefined) post.tags = tags;
 
@@ -522,7 +599,6 @@ router.post("/:id/like", requireAuth, async (req: Request, res: Response) => {
 });
 
 // GET /api/posts/:id/comments
-// GET /api/posts/:id/comments
 router.get(
   "/:id/comments",
   optionalAuth,
@@ -561,6 +637,7 @@ router.get(
     }
   },
 );
+
 // POST /api/posts/:id/comments
 router.post(
   "/:id/comments",
@@ -592,12 +669,11 @@ router.post(
       invalidateCommentsCache(post._id.toString());
       invalidatePostsCache();
 
-      // ВАЖНО: отдаем isMine, likesCount и isLiked
       res.status(201).json({
         ...populated.toObject(),
         isMine: true,
-        likesCount: 0, // <-- Вот этот фикс
-        isLiked: false, // <-- И этот
+        likesCount: 0,
+        isLiked: false,
       });
     } catch (err) {
       res.status(400).json({ message: (err as Error).message });

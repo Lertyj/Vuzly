@@ -139,7 +139,7 @@
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .tag {
@@ -323,7 +323,36 @@
   padding: 12px 16px 16px;
   border-top: 1px solid var(--border-color);
 }
+.categoryGeneral {
+  background: #3a3a3c;
+  color: #fff;
+}
 
+.tagsAndPrice {
+  display: flex;
+  flex-direction: column; /* <-- Вот это ставит элементы друг под другом */
+  align-items: flex-start; /* <-- Прижимает к левому краю */
+  gap: 8px; /* <-- Отступ между ценой и тегами */
+  margin-bottom: 12px;
+}
+
+.addressLink {
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-hover);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.addressLink:hover {
+  color: var(--tertiary);
+  background: var(--tertiary-bg);
+}
 /* =========================================
    АДАПТИВ ДЛЯ МОБИЛОК
    ========================================= */

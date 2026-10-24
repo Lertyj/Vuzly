@@ -1,6 +1,6 @@
 import api from "./axios";
 
-export type PostCategory = "job" | "food" | "fun" | "teammate";
+export type PostCategory = "job" | "food" | "fun" | "teammate" | "general";
 
 export interface PostAuthor {
   _id: string;
@@ -22,11 +22,16 @@ export interface Post {
   likesCount: number;
   isLiked: boolean;
   isSaved?: boolean;
-  isReposted?: boolean; // <--- ВОТ ЭТА СТРОКА
+  isReposted?: boolean;
   commentsCount: number;
   tags?: string[];
   originalPost?: Post | null;
   createdAt: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  discount?: string;
+  budget?: number;
+  address?: string; // <-- ДОБАВИЛИ СЮДА
 }
 
 export interface CreatePostPayload {
@@ -34,9 +39,23 @@ export interface CreatePostPayload {
   description: string;
   category: PostCategory;
   price?: number;
+  salaryMin?: number;
+  salaryMax?: number;
+  discount?: string;
+  budget?: number;
+  address?: string; // <-- И СЮДА
   imageUrl?: string;
   tags?: string[];
 }
+
+export const CATEGORY_LABELS: Record<PostCategory | "all", string> = {
+  all: "Все",
+  job: "Работа",
+  food: "Еда",
+  fun: "Развлечения",
+  teammate: "Тиммейты",
+  general: "Общее",
+};
 
 export interface PostFilters {
   category?: PostCategory | "all";
@@ -49,7 +68,6 @@ export interface PostFilters {
   tag?: string;
 }
 
-// Новый тип для ответа с пагинацией
 export interface PostsResponse {
   posts: Post[];
   total: number;
@@ -89,10 +107,10 @@ export const getFollowingPosts = async (
     params.maxPrice = String(filters.maxPrice);
   if (filters.sort) params.sort = filters.sort;
   if (filters.page) params.page = String(filters.page);
-
   const { data } = await api.get("/posts/following", { params });
   return data;
 };
+
 export const getMyPosts = async (
   type: "posts" | "reposts" = "posts",
 ): Promise<Post[]> => {
@@ -137,17 +155,11 @@ export const likePost = async (
   return data;
 };
 
-export const CATEGORY_LABELS: Record<PostCategory | "all", string> = {
-  all: "Все",
-  job: "Работа",
-  food: "Еда",
-  fun: "Развлечения",
-  teammate: "Тиммейты",
-};
 export const getRecommendedPosts = async (): Promise<PostsResponse> => {
   const { data } = await api.get("/posts/recommended");
   return data;
 };
+
 export const repostPost = async (
   id: string,
 ): Promise<{ isReposted: boolean }> => {

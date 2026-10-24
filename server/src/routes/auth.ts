@@ -30,6 +30,7 @@ const publicUser = (user: any) => ({
   role: user.role,
   followersCount: user.followers?.length || 0,
   followingCount: user.following?.length || 0,
+  bio: user.bio || "",
 });
 
 // --- Классическая регистрация ---

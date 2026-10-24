@@ -12,15 +12,15 @@ import PostCard from "../../components/PostCard/PostCard";
 import ImageUploader from "../../components/ImageUploader/ImageUploader";
 import UsersListModal from "../../components/UsersListModal/UsersListModal";
 import SkeletonCard from "../../components/SkeletonCard/SkeletonCard";
-import { Bookmark, LogOut, Moon, Sun } from "lucide-react";
+import { Bookmark, LogOut, Moon, Sun, X, Settings } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import styles from "./Profile.module.css";
 
 const Profile: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate(); // <-- Перенесли наверх, чтобы не ломать хуки
-
+  const navigate = useNavigate();
+  const [bio, setBio] = useState(user?.bio ?? ""); // <-- Добавили
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -50,10 +50,9 @@ const Profile: React.FC = () => {
       .finally(() => setLoadingPosts(false));
   }, [activeTab]);
 
-  if (!user) return null; // <-- Возвращаем null только после всех хуков
+  if (!user) return null;
 
   const openFollowers = async () => {
-    if (!user) return;
     try {
       const data = await getFollowers(user._id);
       setModalData({ title: "Подписчики", users: data });
@@ -63,7 +62,6 @@ const Profile: React.FC = () => {
   };
 
   const openFollowing = async () => {
-    if (!user) return;
     try {
       const data = await getFollowing(user._id);
       setModalData({ title: "Подписки", users: data });
@@ -97,15 +95,17 @@ const Profile: React.FC = () => {
 
     setSaving(true);
     try {
-      await updateMe({
+      const updatedUser = await updateMe({
         name: name.trim(),
         username: username.trim(),
         email: email.trim(),
         avatarUrl: avatarUrl.trim(),
+        bio: bio.trim(),
       });
-      setMsg({ type: "ok", text: "Профиль обновлён" });
+
+      if (updateUser) updateUser(updatedUser); // Обновляем контекст без перезагрузки
       setEditing(false);
-      window.location.reload(); // Обновляем контекст
+      setMsg({ type: "ok", text: "Профиль обновлён" });
     } catch (err: any) {
       const data = err.response?.data;
       if (data?.errors) {
@@ -133,129 +133,41 @@ const Profile: React.FC = () => {
   return (
     <div className={styles.page}>
       {/* ШАПКА ПРОФИЛЯ */}
-      {!editing && (
-        <>
-          <div className={styles.header}>
-            <div className={styles.info}>
-              <h1 className={styles.name}>{user.name}</h1>
-              <p className={styles.email}>@{user.username || "user"}</p>
-
-              <div className={styles.stats}>
-                <button className={styles.statBtn} onClick={openFollowers}>
-                  <strong>{user.followersCount || 0}</strong> подписчиков
-                </button>
-                <button className={styles.statBtn} onClick={openFollowing}>
-                  <strong>{user.followingCount || 0}</strong> подписок
-                </button>
-              </div>
-            </div>
-
-            <div className={styles.avatar}>
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt={user.name} />
-              ) : (
-                initials
-              )}
-            </div>
-          </div>
-
-          <div className={styles.actionsRow}>
-            <button className={styles.editBtn} onClick={() => setEditing(true)}>
-              Редактировать профиль
+      <div className={styles.header}>
+        <div className={styles.info}>
+          <h1 className={styles.name}>{user.name}</h1>
+          <p className={styles.email}>@{user.username || "user"}</p>
+          <p className={styles.bioText}>{user.bio}</p>{" "}
+          {/* <-- Выводим описание */}
+          <div className={styles.stats}>
+            <button className={styles.statBtn} onClick={openFollowers}>
+              <strong>{user.followersCount || 0}</strong> подписчиков
             </button>
-            <Link to="/saved" className={styles.editBtn}>
-              <Bookmark size={16} /> Сохранённые
-            </Link>
-            <button
-              className={`${styles.editBtn} ${styles.mobileLogoutBtn}`}
-              onClick={handleLogout}
-            >
-              <LogOut size={16} /> Выйти
+            <button className={styles.statBtn} onClick={openFollowing}>
+              <strong>{user.followingCount || 0}</strong> подписок
             </button>
           </div>
-        </>
-      )}
+        </div>
 
-      {/* ФОРМА РЕДАКТИРОВАНИЯ */}
-      {editing && (
-        <div style={{ marginBottom: 32 }}>
-          {msg && (
-            <div
-              className={`${styles.serverMsg} ${msg.type === "ok" ? styles.msgOk : styles.msgErr}`}
-            >
-              {msg.text}
-            </div>
+        <div className={styles.avatar}>
+          {user.avatarUrl ? (
+            <img src={user.avatarUrl} alt={user.name} />
+          ) : (
+            initials
           )}
-          <form onSubmit={handleSave} noValidate>
-            <div className={styles.field}>
-              <label className={styles.label}>Имя</label>
-              <input
-                className={styles.input}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-              {errors.name && <div className={styles.error}>{errors.name}</div>}
-            </div>
-            <div className={styles.field}>
-              <label className={styles.label}>Никнейм</label>
-              <input
-                className={styles.input}
-                value={username}
-                onChange={(e) => setUsername(e.target.value.toLowerCase())}
-              />
-              {errors.username && (
-                <div className={styles.error}>{errors.username}</div>
-              )}
-            </div>
-            <div className={styles.field}>
-              <label className={styles.label}>Email</label>
-              <input
-                className={styles.input}
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              {errors.email && (
-                <div className={styles.error}>{errors.email}</div>
-              )}
-            </div>
-            <div className={styles.field}>
-              <label className={styles.label}>Аватар</label>
-              <ImageUploader value={avatarUrl} onChange={setAvatarUrl} />
-            </div>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={styles.btnGhost}
-                onClick={handleCancel}
-                disabled={saving}
-              >
-                Отмена
-              </button>
-              <button
-                type="submit"
-                className={styles.btnPrimary}
-                disabled={saving}
-              >
-                {saving ? "Сохраняем..." : "Сохранить"}
-              </button>
-            </div>
-          </form>
         </div>
-      )}
+      </div>
 
-      {/* ТЕМА */}
-      <div className={styles.themeRow}>
-        <div className={styles.themeLabelWrap}>
-          {theme === "dark" ? <Moon size={20} /> : <Sun size={20} />}
-          <span className={styles.themeLabel}>Тёмная тема</span>
-        </div>
-        <button
-          className={`${styles.switch} ${theme === "dark" ? styles.switchActive : ""}`}
-          onClick={toggleTheme}
-        >
-          <div className={styles.switchCircle} />
+      <div className={styles.actionsRow}>
+        <button className={styles.editBtn} onClick={() => setEditing(true)}>
+          Редактировать
         </button>
+        <Link to="/saved" className={styles.editBtn}>
+          <Bookmark size={16} /> Сохранённые
+        </Link>
+        <Link to="/settings" className={styles.iconBtn}>
+          <Settings size={20} />
+        </Link>
       </div>
 
       {/* ВКЛАДКИ */}
@@ -303,6 +215,99 @@ const Profile: React.FC = () => {
           users={modalData.users}
           onClose={() => setModalData(null)}
         />
+      )}
+
+      {/* МОДАЛКА РЕДАКТИРОВАНИЯ ПРОФИЛЯ */}
+      {editing && (
+        <div className={styles.modalOverlay} onClick={handleCancel}>
+          <div
+            className={styles.modalContent}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.modalHeader}>
+              <h2 className={styles.modalTitle}>Редактировать профиль</h2>
+              <button className={styles.closeBtn} onClick={handleCancel}>
+                <X size={20} />
+              </button>
+            </div>
+
+            {msg && (
+              <div
+                className={`${styles.serverMsg} ${msg.type === "ok" ? styles.msgOk : styles.msgErr}`}
+              >
+                {msg.text}
+              </div>
+            )}
+
+            <form onSubmit={handleSave} noValidate>
+              <div className={styles.field}>
+                <label className={styles.label}>Имя</label>
+                <input
+                  className={styles.input}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+                {errors.name && (
+                  <div className={styles.error}>{errors.name}</div>
+                )}
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label}>Никнейм</label>
+                <input
+                  className={styles.input}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                />
+                {errors.username && (
+                  <div className={styles.error}>{errors.username}</div>
+                )}
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label}>О себе</label>
+                <textarea
+                  className={styles.textarea}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="Пара слов о себе..."
+                  maxLength={160}
+                />
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label}>Email</label>
+                <input
+                  className={styles.input}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                {errors.email && (
+                  <div className={styles.error}>{errors.email}</div>
+                )}
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label}>Аватар</label>
+                <ImageUploader value={avatarUrl} onChange={setAvatarUrl} />
+              </div>
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.btnGhost}
+                  onClick={handleCancel}
+                  disabled={saving}
+                >
+                  Отмена
+                </button>
+                <button
+                  type="submit"
+                  className={styles.btnPrimary}
+                  disabled={saving}
+                >
+                  {saving ? "Сохраняем..." : "Сохранить"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

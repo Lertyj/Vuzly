@@ -93,12 +93,11 @@
 
 .editBtn {
   flex: 1;
-  min-width: 120px;
-  padding: 10px 16px;
+  padding: 10px 12px;
   background: transparent;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: 13px; /* <-- УМЕНЬШИЛИ */
   font-weight: 600;
   cursor: pointer;
   color: var(--text-primary);
@@ -107,6 +106,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  white-space: nowrap; /* <-- ЗАПРЕЩАЕМ ПЕРЕНОС */
   transition: background var(--transition-fast);
 }
 
@@ -336,4 +336,113 @@
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
   border: 1px dashed var(--border-dark);
+}
+/* =========================================
+   МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ
+   ========================================= */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modalContent {
+  background: var(--bg-surface);
+  width: 100%;
+  max-width: 500px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modalTitle {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.closeBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px; /* Фиксированная ширина */
+  background: transparent;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.iconBtn:hover {
+  background: var(--bg-hover);
+}
+
+/* Текст описания профиля */
+.bioText {
+  font-size: 15px;
+  color: var(--text-primary);
+  margin: 8px 0 12px;
+  line-height: 1.4;
+}
+/* Стили для поля "О себе" */
+.textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast);
+  resize: vertical;
+  min-height: 80px;
+  max-height: 200px;
+}
+
+.textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.textarea:focus {
+  border-color: var(--accent);
 }

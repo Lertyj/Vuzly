@@ -9,6 +9,7 @@ export interface AuthUser {
   username: string;
   followersCount: number;
   followingCount: number;
+  bio?: string;
 }
 
 export interface AuthResponse {

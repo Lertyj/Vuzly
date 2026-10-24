@@ -12,6 +12,7 @@ export interface PublicUser {
   isFollowing: boolean;
   isMe: boolean;
   username: string;
+  bio?: string;
 }
 
 export const updateMe = async (payload: {
@@ -19,6 +20,7 @@ export const updateMe = async (payload: {
   email?: string;
   username?: string; // <--- ВОТ ЭТА СТРОКА
   avatarUrl?: string;
+  bio?: string; // <-- ВОТ ЭТА СТРОКА ЧИНИТ ОШИБКУ
 }): Promise<AuthUser> => {
   const { data } = await api.patch<{ user: AuthUser }>("/users/me", payload);
   return data.user;

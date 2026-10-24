@@ -1,8 +1,15 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
+export type UserRole =
+  | "user"
+  | "admin"
+  | "entrepreneur"
+  | "company"
+  | "event_entrepreneur";
+
 export interface IUser extends Document {
   name: string;
-  username?: string; // Делаем необязательным для старых юзеров
+  username?: string;
   email: string;
   password?: string;
   avatarUrl?: string;
@@ -11,7 +18,8 @@ export interface IUser extends Document {
   followers: Types.ObjectId[];
   following: Types.ObjectId[];
   savedPosts: Types.ObjectId[];
-  role: "user" | "admin";
+  role: UserRole;
+  bio?: string;
 }
 
 const UserSchema: Schema = new Schema(
@@ -38,7 +46,12 @@ const UserSchema: Schema = new Schema(
     followers: [{ type: Schema.Types.ObjectId, ref: "User" }],
     following: [{ type: Schema.Types.ObjectId, ref: "User" }],
     savedPosts: [{ type: Schema.Types.ObjectId, ref: "Post" }],
-    role: { type: String, enum: ["user", "admin"], default: "user" },
+    bio: { type: String, default: "", maxlength: 160 }, // <-- ДОБАВИЛИ
+    role: {
+      type: String,
+      enum: ["user", "admin", "entrepreneur", "company", "event_entrepreneur"],
+      default: "user",
+    },
   },
   { timestamps: true },
 );

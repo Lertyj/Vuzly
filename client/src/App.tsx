@@ -19,6 +19,8 @@ import { SocketProvider } from "./context/SocketContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import Verify from "./pages/Verify/Verify";
 import SecretAdmin from "./pages/SecretAdmin/SecretAdmin";
+import Settings from "./pages/Settings/Settings";
+
 function App() {
   return (
     <ThemeProvider>
@@ -114,6 +116,14 @@ function App() {
                 />
                 <Route path="/secretAdminPage" element={<SecretAdmin />} />
                 <Route path="/verify" element={<Verify />} />
+                <Route
+                  path="/settings"
+                  element={
+                    <MainLayout>
+                      <Settings />
+                    </MainLayout>
+                  }
+                />
               </Routes>
             </NotificationsProvider>
           </SocketProvider>

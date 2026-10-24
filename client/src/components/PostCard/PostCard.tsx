@@ -27,7 +27,7 @@ type Props = {
   onDelete?: (id: string) => void;
   onUpdate?: (updated: Post) => void;
   onSaveToggle?: (postId: string, isSaved: boolean) => void;
-  isDetailedView?: boolean; // <-- Флаг для страницы поста
+  isDetailedView?: boolean;
 };
 
 const categoryClassMap: Record<Post["category"], string> = {
@@ -35,6 +35,7 @@ const categoryClassMap: Record<Post["category"], string> = {
   food: styles.categoryFood,
   fun: styles.categoryFun,
   teammate: styles.categoryTeammate,
+  general: styles.categoryGeneral, // <-- Добавили
 };
 
 const PostCard: React.FC<Props> = ({
@@ -137,7 +138,6 @@ const PostCard: React.FC<Props> = ({
 
   const initials = (name?: string) => (name ? name[0].toUpperCase() : "?");
 
-  // Компоненты для переиспользования (чтобы не дублировать код)
   const Avatar = () => (
     <div className={styles.avatarWrapper}>
       <Link to={`/profile/${post.author?._id}`}>
@@ -194,6 +194,36 @@ const PostCard: React.FC<Props> = ({
     );
   };
 
+  // Блок с ценой/зарплатой/скидкой в зависимости от категории
+  const PriceDisplay = () => {
+    if (post.category === "job" && (post.salaryMin || post.salaryMax)) {
+      return (
+        <span className={styles.price}>
+          {post.salaryMin ? `от ${post.salaryMin}` : ""}{" "}
+          {post.salaryMax ? `до ${post.salaryMax}` : ""} Br
+        </span>
+      );
+    }
+    if (post.category === "food" && post.discount) {
+      return (
+        <span className={styles.price} style={{ color: "var(--accent)" }}>
+          Скидка: {post.discount}
+        </span>
+      );
+    }
+    if (post.category === "fun" && post.discount) {
+      return (
+        <span className={styles.price} style={{ color: "var(--accent)" }}>
+          Скидка: {post.discount}
+        </span>
+      );
+    }
+    if (post.category === "general" && post.price) {
+      return <span className={styles.price}>{post.price} Br</span>;
+    }
+    return null;
+  };
+
   const Actions = () => (
     <div className={styles.actions}>
       <div className={styles.leftActions}>
@@ -233,7 +263,6 @@ const PostCard: React.FC<Props> = ({
     return (
       <>
         <div className={styles.postDetailed}>
-          {/* Шапка: Аватарка + Имя в одну строку */}
           <div className={styles.headerDetailed}>
             <Avatar />
             <div className={styles.headInfo}>
@@ -250,7 +279,6 @@ const PostCard: React.FC<Props> = ({
             <Menu />
           </div>
 
-          {/* Контент: Текст + Картинка на всю ширину */}
           <div className={styles.contentDetailed}>
             <p className={styles.descriptionDetailed}>{post.description}</p>
             {post.imageUrl && (
@@ -260,15 +288,39 @@ const PostCard: React.FC<Props> = ({
                 className={styles.imageDetailed}
               />
             )}
-            {post.tags && post.tags.length > 0 && (
-              <div className={styles.tags}>
-                {post.tags.map((tag) => (
-                  <span key={tag} className={styles.tag}>
-                    #{tag}
-                  </span>
-                ))}
+            <div className={styles.tagsAndPrice}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 12,
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <PriceDisplay />
+                {/* ВЫВОД АДРЕСА */}
+                {post.address && (
+                  <a
+                    href={`https://yandex.ru/maps/?text=${encodeURIComponent(post.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.addressLink}
+                  >
+                    📍 {post.address}
+                  </a>
+                )}
               </div>
-            )}
+
+              {post.tags && post.tags.length > 0 && (
+                <div className={styles.tags}>
+                  {post.tags.map((tag) => (
+                    <span key={tag} className={styles.tag}>
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className={styles.actionsDetailed}>
@@ -324,6 +376,31 @@ const PostCard: React.FC<Props> = ({
                 className={styles.image}
               />
             )}
+          </Link>
+          <div className={styles.tagsAndPrice}>
+            <div
+              style={{
+                display: "flex",
+                gap: 12,
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              <PriceDisplay />
+
+              {/* ВОТ ОН, АДРЕС В ЛЕНТЕ */}
+              {post.address && (
+                <a
+                  href={`https://yandex.ru/maps/?text=${encodeURIComponent(post.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.addressLink}
+                >
+                  📍 {post.address}
+                </a>
+              )}
+            </div>
+
             {post.tags && post.tags.length > 0 && (
               <div className={styles.tags}>
                 {post.tags.map((tag) => (
@@ -333,7 +410,7 @@ const PostCard: React.FC<Props> = ({
                 ))}
               </div>
             )}
-          </Link>
+          </div>
 
           <Actions />
         </div>

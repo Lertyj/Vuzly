@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import UserAction from "../models/UserAction";
 import { requireAuth } from "../middleware/auth";
-
+import User from "../models/User";
 const router = Router();
 
 // Мидлвар для проверки роли админа
@@ -28,5 +28,54 @@ router.get(
     }
   },
 );
+router.get(
+  "/users",
+  requireAuth,
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const users = await User.find()
+        .select("name username email role avatarUrl createdAt")
+        .sort({ createdAt: -1 })
+        .lean();
+      res.json(users);
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
+router.patch(
+  "/users/:id/role",
+  requireAuth,
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const { role } = req.body;
 
+      // ЗАЩИТА: запрещаем выдавать или забирать роль admin через эту ручку
+      if (role === "admin") {
+        return res
+          .status(403)
+          .json({ message: "Нельзя выдать роль администратора" });
+      }
+
+      const targetUser = await User.findById(req.params.id);
+      if (!targetUser)
+        return res.status(404).json({ message: "Пользователь не найден" });
+
+      if (targetUser.role === "admin") {
+        return res
+          .status(403)
+          .json({ message: "Нельзя изменить роль администратора" });
+      }
+
+      targetUser.role = role;
+      await targetUser.save();
+
+      res.json({ message: "Роль обновлена", role: targetUser.role });
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
 export default router;

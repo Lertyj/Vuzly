@@ -77,7 +77,7 @@ router.patch(
   async (req: Request, res: Response) => {
     try {
       // 1. Достаем username из запроса
-      const { name, username, email, avatarUrl } = req.body;
+      const { name, username, email, avatarUrl, bio } = req.body;
 
       // 2. Проверяем, не занят ли новый ник другим юзером
       if (username && username !== req.user!.username) {
@@ -109,6 +109,7 @@ router.patch(
           ...(username !== undefined && { username }), // <--- ВОТ ЭТО
           ...(email !== undefined && { email }),
           ...(avatarUrl !== undefined && { avatarUrl }),
+          ...(bio !== undefined && { bio }),
         },
         { new: true, runValidators: true },
       ).lean();
