@@ -6,6 +6,7 @@ export interface CommentAuthor {
   email: string;
   avatarUrl?: string;
   username?: string;
+  isVerifiedBadge?: boolean;
 }
 
 export interface Comment {

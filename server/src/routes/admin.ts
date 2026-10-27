@@ -35,10 +35,30 @@ router.get(
   async (req: Request, res: Response) => {
     try {
       const users = await User.find()
-        .select("name username email role avatarUrl createdAt")
+        .select("name username email role avatarUrl createdAt isVerifiedBadge")
         .sort({ createdAt: -1 })
         .lean();
       res.json(users);
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
+// PATCH /api/admin/users/:id/verify-badge
+router.patch(
+  "/users/:id/verify-badge",
+  requireAuth,
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const targetUser = await User.findById(req.params.id);
+      if (!targetUser)
+        return res.status(404).json({ message: "Пользователь не найден" });
+
+      targetUser.isVerifiedBadge = !targetUser.isVerifiedBadge;
+      await targetUser.save();
+
+      res.json({ isVerifiedBadge: targetUser.isVerifiedBadge });
     } catch (err) {
       res.status(500).json({ message: (err as Error).message });
     }

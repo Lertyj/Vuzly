@@ -3,6 +3,7 @@ import multer from "multer";
 import cloudinary from "../config/cloudinary";
 import { requireAuth } from "../middleware/auth";
 import streamifier from "streamifier";
+import sharp from "sharp"; // <-- ДОБАВИЛИ ИМПОРТ
 
 const router = Router();
 
@@ -31,26 +32,41 @@ router.post("/", requireAuth, (req: Request, res: Response) => {
     }
 
     try {
-      // Функция-обертка для загрузки буфера в Cloudinary
+      // 1. СЖИМАЕМ И КОНВЕРТИРУЕМ В WEBP С ПОМОЩЬЮ SHARP
+      const webpBuffer = await sharp(req.file.buffer)
+        .webp({ quality: 70 }) // 80 - оптимальное качество (файл легкий, картинка четкая)
+        .toBuffer();
+
+      // 2. Функция-обертка для загрузки буфера в Cloudinary
       const uploadFromBuffer = (buffer: Buffer) => {
         return new Promise((resolve, reject) => {
+          // Генерируем уникальное имя для файла
+          const uniqueFileName = `img_${Date.now()}_${Math.floor(Math.random() * 10000)}.webp`;
+
           const cld_upload_stream = cloudinary.uploader.upload_stream(
-            { folder: "vuzly", resource_type: "image" },
+            {
+              folder: "vuzly",
+              resource_type: "image",
+              format: "webp",
+              public_id: uniqueFileName, // <--- ВОТ ЭТО ЗАСТАВИТ ЕГО БЫТЬ WEBP
+            },
             (error, result) => {
               if (error) {
-                console.error("Cloudinary Error:", error); // Логируем ошибку
+                console.error("Cloudinary Error:", error);
                 reject(error);
               } else {
                 resolve(result);
               }
             },
           );
-          // Превращаем буфер в поток и отправляем
+          // Превращаем УЖЕ СЖАТЫЙ буфер в поток и отправляем
           streamifier.createReadStream(buffer).pipe(cld_upload_stream);
         });
       };
 
-      const result: any = await uploadFromBuffer(req.file.buffer);
+      // 3. Отправляем сжатый буфер
+      const result: any = await uploadFromBuffer(webpBuffer);
+
       res.status(201).json({ url: result.secure_url });
     } catch (error: any) {
       console.error("Upload catch error:", error);

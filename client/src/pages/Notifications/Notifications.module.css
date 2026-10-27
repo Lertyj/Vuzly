@@ -135,3 +135,27 @@
   padding: 40px;
   color: var(--text-secondary);
 }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.infoBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--danger); /* Оранжевый фон */
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.infoBtn:hover {
+  transform: scale(1.1);
+}

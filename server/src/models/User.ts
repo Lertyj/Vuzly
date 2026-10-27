@@ -14,6 +14,7 @@ export interface IUser extends Document {
   password?: string;
   avatarUrl?: string;
   isVerified: boolean;
+  isVerifiedBadge: boolean;
   verificationCode?: string;
   followers: Types.ObjectId[];
   following: Types.ObjectId[];
@@ -42,6 +43,7 @@ const UserSchema: Schema = new Schema(
     password: { type: String, select: false },
     avatarUrl: { type: String, default: "" },
     isVerified: { type: Boolean, default: false },
+    isVerifiedBadge: { type: Boolean, default: false },
     verificationCode: { type: String, select: false },
     followers: [{ type: Schema.Types.ObjectId, ref: "User" }],
     following: [{ type: Schema.Types.ObjectId, ref: "User" }],

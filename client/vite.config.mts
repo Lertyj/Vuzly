@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
+import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 
 export default defineConfig({
   build: {
@@ -10,6 +11,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
       registerType: "autoUpdate", // Автоматически обновлять приложение при выходе новой версии
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
       manifest: {
@@ -39,16 +43,26 @@ export default defineConfig({
           },
         ],
       },
+      mode: "production",
+
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
-        // 👇 ВОТ ЭТА СТРОКА РЕШАЕТ ПРОБЛЕМУ
-        navigateFallbackDenylist: [/^\/api\//],
+        disableDevLogs: true,
+        navigateFallback: undefined,
+      },
+      devOptions: {
+        enabled: true, // <-- Включаем Service Worker в режиме разработки
+        type: "module", // <-- Указываем, что наш sw.ts — это ES-модуль
       },
     }),
     sentryVitePlugin({
       org: "vuzly",
       project: "javascript-react",
       authToken: process.env.SENTRY_AUTH_TOKEN,
+    }),
+    ViteImageOptimizer({
+      webp: { quality: 80 },
+      png: { quality: 80 },
     }),
   ],
   server: {

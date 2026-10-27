@@ -10,8 +10,10 @@ const basePostSchema = z.object({
   discount: z.string().max(50).optional(),
   budget: z.number().nonnegative().optional(),
   imageUrl: z.string().max(500).optional(),
+  imageUrls: z.array(z.string().max(500)).max(6, "Максимум 6 фото").optional(),
   tags: z.array(z.string().trim().max(20)).max(5).optional(),
   address: z.string().max(200).optional(),
+  nearby: z.string().max(100, "Максимум 100 символов").optional(),
 });
 
 export const createPostSchema = basePostSchema;

@@ -16,7 +16,7 @@ const Register: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
+  const [agree, setAgree] = useState(false);
   const validate = (): boolean => {
     const e: Record<string, string> = {};
     if (name.trim().length < 2) e.name = "Имя минимум 2 символа";
@@ -25,7 +25,7 @@ const Register: React.FC = () => {
     if (username.trim().length < 3) e.username = "Ник минимум 3 символа";
     if (!/^[a-zA-Z0-9_]+$/.test(username))
       e.username = "Только латиница, цифры и _";
-
+    if (!agree) e.agree = "Необходимо принять правила";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -118,7 +118,25 @@ const Register: React.FC = () => {
             <div className={styles.error}>{errors.password}</div>
           )}
         </div>
-
+        <div className={styles.checkboxRow}>
+          <input
+            type="checkbox"
+            id="agree"
+            checked={agree}
+            onChange={(e) => setAgree(e.target.checked)}
+          />
+          <label htmlFor="agree">
+            Я согласен с{" "}
+            <Link to="/terms" target="_blank">
+              правилами
+            </Link>{" "}
+            и{" "}
+            <Link to="/privacy" target="_blank">
+              политикой конфиденциальности
+            </Link>
+          </label>
+        </div>
+        {errors.agree && <div className={styles.error}>{errors.agree}</div>}
         <button className={styles.submit} type="submit" disabled={submitting}>
           {submitting ? "Создаём..." : "Создать аккаунт"}
         </button>

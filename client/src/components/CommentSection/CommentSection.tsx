@@ -18,6 +18,8 @@ import {
 } from "../../api/comments";
 import { useAuth } from "../../context/AuthContext";
 import { formatTimeAgo } from "../../utils/timeAgo";
+import VerifiedBadge from "../VerifiedBadge/VerifiedBadge";
+
 import styles from "./CommentSection.module.css";
 
 interface Props {
@@ -170,7 +172,7 @@ const CommentSection: React.FC<Props> = ({ postId, onCountChange }) => {
 
   return (
     <div className={styles.wrapper}>
-      <h3 className={styles.title}>Ветка</h3>
+      <h3 className={styles.title}>Пост</h3>
 
       {loading && <div className={styles.empty}>Загрузка...</div>}
 
@@ -201,6 +203,7 @@ const CommentSection: React.FC<Props> = ({ postId, onCountChange }) => {
                   className={styles.username}
                 >
                   {c.author.username || c.author.name}
+                  {c.author.isVerifiedBadge && <VerifiedBadge size={14} />}
                 </Link>
                 <span className={styles.time}>
                   {formatTimeAgo(c.createdAt)}

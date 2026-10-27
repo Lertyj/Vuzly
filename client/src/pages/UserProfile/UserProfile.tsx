@@ -7,6 +7,7 @@ import PostCard from "../../components/PostCard/PostCard";
 import styles from "./UserProfile.module.css";
 import { MessageSquare } from "lucide-react";
 import { startConversation } from "../../api/chat";
+import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
 
 const UserProfile: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -19,6 +20,7 @@ const UserProfile: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"posts" | "reposts">("posts");
+
   const handleMessage = async () => {
     if (!profile) return;
     try {
@@ -26,12 +28,13 @@ const UserProfile: React.FC = () => {
       navigate(`/messages/${conv._id}`);
     } catch (err) {}
   };
+
   useEffect(() => {
     if (!id) return;
     setLoading(true);
     setNotFound(false);
 
-    Promise.all([getUserProfile(id), getUserPosts(id, activeTab)]) // <-- activeTab
+    Promise.all([getUserProfile(id), getUserPosts(id, activeTab)])
       .then(([u, p]) => {
         setProfile(u);
         setPosts(p);
@@ -40,7 +43,7 @@ const UserProfile: React.FC = () => {
         if (err.response?.status === 404) setNotFound(true);
       })
       .finally(() => setLoading(false));
-  }, [id, activeTab]); // <-- activeTab
+  }, [id, activeTab]);
 
   // Если это мой профиль — редиректим на /profile
   useEffect(() => {
@@ -83,118 +86,92 @@ const UserProfile: React.FC = () => {
 
   return (
     <div className={styles.page}>
-      <div className={styles.card}>
-        <div className={styles.header}>
-          <div className={styles.avatar}>
-            {profile.avatarUrl ? (
-              <img src={profile.avatarUrl} alt={profile.name} />
-            ) : (
-              initials
-            )}
-          </div>
-          <div className={styles.info}>
-            <h1 className={styles.name}>{profile.name}</h1>
-            <p className={styles.username}>@{profile.username}</p>
+      {/* ШАПКА ПРОФИЛЯ */}
+      <div className={styles.header}>
+        <div className={styles.info}>
+          <h1 className={styles.name}>
+            {profile.name}
+            {profile.isVerifiedBadge && <VerifiedBadge size={24} />}
+          </h1>
+          <p className={styles.email}>@{profile.username}</p>
+
+          {/* ВОТ ТУТ ВЫВОДИМ ОПИСАНИЕ ПРОФИЛЯ */}
+          {profile.bio && <p className={styles.bioText}>{profile.bio}</p>}
+
+          <div className={styles.stats}>
+            <span className={styles.statBtn}>
+              <strong>{posts.length}</strong> постов
+            </span>
+            <span className={styles.statBtn}>
+              <strong>{profile.followersCount}</strong> подписчиков
+            </span>
+            <span className={styles.statBtn}>
+              <strong>{profile.followingCount}</strong> подписок
+            </span>
           </div>
         </div>
 
-        <div className={styles.stats}>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{posts.length}</span>
-            <span className={styles.statLabel}>Постов</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{profile.followersCount}</span>
-            <span className={styles.statLabel}>Подписчиков</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{profile.followingCount}</span>
-            <span className={styles.statLabel}>Подписок</span>
-          </div>
+        <div className={styles.avatar}>
+          {profile.avatarUrl ? (
+            <img src={profile.avatarUrl} alt={profile.name} />
+          ) : (
+            initials
+          )}
         </div>
-
-        {me && !profile.isMe && (
-          <div className={styles.actions}>
-            <button
-              className={`${styles.btnPrimary} ${
-                profile.isFollowing ? styles.btnFollowing : ""
-              }`}
-              onClick={handleFollow}
-              disabled={followLoading}
-            >
-              {profile.isFollowing ? "Отписаться" : "Подписаться"}
-            </button>
-            <button
-              className={styles.btnPrimary}
-              onClick={handleMessage}
-              style={{ display: "flex", alignItems: "center", gap: 8 }}
-            >
-              <MessageSquare size={18} />
-              Написать
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* Табы */}
-      <div
-        style={{
-          display: "flex",
-          gap: 20,
-          marginBottom: 16,
-          borderBottom: "1px solid var(--border-color)",
-          paddingBottom: 10,
-        }}
-      >
+      {/* КНОПКИ ДЕЙСТВИЙ */}
+      {me && !profile.isMe && (
+        <div className={styles.actionsRow}>
+          <button
+            className={`${styles.editBtn} ${
+              profile.isFollowing ? styles.btnFollowing : styles.btnPrimary
+            }`}
+            onClick={handleFollow}
+            disabled={followLoading}
+          >
+            {profile.isFollowing ? "Отписаться" : "Подписаться"}
+          </button>
+          <button className={styles.editBtn} onClick={handleMessage}>
+            <MessageSquare size={16} /> Написать
+          </button>
+        </div>
+      )}
+
+      {/* ВКЛАДКИ */}
+      <div className={styles.tabs}>
         <button
+          className={`${styles.tab} ${activeTab === "posts" ? styles.tabActive : ""}`}
           onClick={() => setActiveTab("posts")}
-          style={{
-            background: "none",
-            border: "none",
-            fontSize: 16,
-            cursor: "pointer",
-            fontWeight: activeTab === "posts" ? 700 : 400,
-            color:
-              activeTab === "posts"
-                ? "var(--text-primary)"
-                : "var( --text-tertiary)",
-          }}
         >
           Посты
         </button>
         <button
+          className={`${styles.tab} ${activeTab === "reposts" ? styles.tabActive : ""}`}
           onClick={() => setActiveTab("reposts")}
-          style={{
-            background: "none",
-            border: "none",
-            fontSize: 16,
-            cursor: "pointer",
-            fontWeight: activeTab === "reposts" ? 700 : 400,
-            color:
-              activeTab === "reposts"
-                ? "var(--text-primary)"
-                : "var( --text-tertiary)",
-          }}
         >
           Репосты
         </button>
       </div>
 
-      {posts.length === 0 ? (
-        <div className={styles.empty}>
-          Пользователь пока ничего не публиковал
-        </div>
-      ) : (
-        posts.map((p) => (
-          <PostCard
-            key={p._id}
-            post={p}
-            onDelete={(id) =>
-              setPosts((prev) => prev.filter((post) => post._id !== id))
-            } // <--- И ТУТ
-          />
-        ))
-      )}
+      {/* СПИСОК ПОСТОВ */}
+      <div>
+        {posts.length === 0 ? (
+          <div className={styles.empty}>
+            Пользователь пока ничего не публиковал
+          </div>
+        ) : (
+          posts.map((p) => (
+            <PostCard
+              key={p._id}
+              post={p}
+              onDelete={(id) =>
+                setPosts((prev) => prev.filter((post) => post._id !== id))
+              }
+            />
+          ))
+        )}
+      </div>
     </div>
   );
 };

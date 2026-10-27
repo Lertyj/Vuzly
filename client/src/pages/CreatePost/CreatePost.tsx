@@ -1,22 +1,14 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPost, PostCategory, CATEGORY_LABELS } from "../../api/posts";
-import ImageUploader from "../../components/ImageUploader/ImageUploader";
-import { useAuth } from "../../context/AuthContext"; // <-- ДОБАВИЛИ ИМПОРТ
+import { useAuth } from "../../context/AuthContext";
 import styles from "./CreatePost.module.css";
-
-const CATEGORIES: PostCategory[] = [
-  "job",
-  "food",
-  "fun",
-  "teammate",
-  "general",
-];
+import MultiImageUploader from "../../components/MultiImageUploader/MultiImageUploader";
 
 const CreatePost: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth(); // <-- ДОБАВИЛИ ХУК
-  const [address, setAddress] = useState("");
+  const { user } = useAuth();
+  const [nearby, setNearby] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<PostCategory>("general");
@@ -24,10 +16,12 @@ const CreatePost: React.FC = () => {
   const [price, setPrice] = useState("");
   const [salaryMin, setSalaryMin] = useState("");
   const [salaryMax, setSalaryMax] = useState("");
-  const [discount, setDiscount] = useState("");
+  const [discount, setDiscount] = useState(""); // <-- Стейт для скидки
   const [budget, setBudget] = useState("");
+  const [address, setAddress] = useState(""); // <-- Стейт для адреса
 
-  const [imageUrl, setImageUrl] = useState("");
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+
   const [tags, setTags] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
@@ -51,13 +45,14 @@ const CreatePost: React.FC = () => {
     try {
       await createPost({
         title: title.trim(),
-        description: description.trim(),
+        description: description,
         category,
         tags: tags
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
-        imageUrl: imageUrl.trim() || undefined,
+        imageUrls: imageUrls,
+        // Отправляем поля в зависимости от категории
         ...(category === "general" && {
           price: price ? Number(price) : undefined,
         }),
@@ -65,12 +60,16 @@ const CreatePost: React.FC = () => {
           salaryMin: salaryMin ? Number(salaryMin) : undefined,
           salaryMax: salaryMax ? Number(salaryMax) : undefined,
         }),
-        ...(category === "food" || category === "fun"
-          ? { address: address.trim() || undefined }
-          : {}),
-        ...(category === "fun"
-          ? { discount: discount.trim() || undefined }
-          : {}),
+        ...(category === "food" && {
+          discount: discount.trim() || undefined,
+          address: address.trim() || undefined,
+        }),
+        ...(category === "fun" && {
+          budget: budget ? Number(budget) : undefined,
+          discount: discount.trim() || undefined,
+          address: address.trim() || undefined,
+        }),
+        nearby: nearby.trim() || undefined,
       });
       navigate("/");
     } catch (err: any) {
@@ -128,33 +127,31 @@ const CreatePost: React.FC = () => {
             value={category}
             onChange={(e) => setCategory(e.target.value as PostCategory)}
           >
-            <option value="general">Общее</option>
-            <option value="teammate">Тиммейты</option>
+            <option value="general">{CATEGORY_LABELS.general}</option>
+            <option value="teammate">{CATEGORY_LABELS.teammate}</option>
             {["company", "admin"].includes(user?.role || "") && (
-              <option value="job">Работа</option>
+              <option value="job">{CATEGORY_LABELS.job}</option>
             )}
             {["entrepreneur", "admin"].includes(user?.role || "") && (
-              <option value="food">Еда</option>
+              <option value="food">{CATEGORY_LABELS.food}</option>
             )}
             {["event_entrepreneur", "admin"].includes(user?.role || "") && (
-              <option value="fun">Развлечения</option>
+              <option value="fun">{CATEGORY_LABELS.fun}</option>
             )}
           </select>
         </div>
-
-        {category === "general" && (
-          <div className={styles.field}>
-            <label className={styles.label}>Цена (Br), необязательно</label>
-            <input
-              className={styles.input}
-              type="number"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              placeholder="0"
-            />
-          </div>
-        )}
-
+        <div className={styles.field}>
+          <label className={styles.label}>
+            Рядом с чем находится? (желательно)
+          </label>
+          <input
+            className={styles.input}
+            value={nearby}
+            onChange={(e) => setNearby(e.target.value)}
+            placeholder="Например: БГТУ, 4 корпус"
+          />
+        </div>
+        {/* ДИНАМИЧЕСКИЕ ПОЛЯ ДЛЯ РАБОТЫ */}
         {category === "job" && (
           <>
             <div className={styles.field}>
@@ -164,6 +161,7 @@ const CreatePost: React.FC = () => {
                 type="number"
                 value={salaryMin}
                 onChange={(e) => setSalaryMin(e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
                 placeholder="Необязательно"
               />
             </div>
@@ -174,39 +172,79 @@ const CreatePost: React.FC = () => {
                 type="number"
                 value={salaryMax}
                 onChange={(e) => setSalaryMax(e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
                 placeholder="Необязательно"
               />
             </div>
           </>
         )}
 
-        {(category === "food" || category === "fun") && (
-          <div className={styles.field}>
-            <label className={styles.label}>Адрес (для карт)</label>
-            <input
-              className={styles.input}
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="Город, улица, дом"
-            />
-          </div>
+        {/* ДИНАМИЧЕСКИЕ ПОЛЯ ДЛЯ ЕДЫ (СКИДКА + АДРЕС) */}
+        {category === "food" && (
+          <>
+            <div className={styles.field}>
+              <label className={styles.label}>Скидка</label>
+              <input
+                className={styles.input}
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+                placeholder="Например: 20% или 10 Br"
+              />
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label}>Адрес (для карт)</label>
+              <input
+                className={styles.input}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Город, улица, дом"
+              />
+            </div>
+          </>
         )}
 
+        {/* ДИНАМИЧЕСКИЕ ПОЛЯ ДЛЯ РАЗВЛЕЧЕНИЙ (БЮДЖЕТ + СКИДКА + АДРЕС) */}
         {category === "fun" && (
+          <>
+            <div className={styles.field}>
+              <label className={styles.label}>Скидка</label>
+              <input
+                className={styles.input}
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+                placeholder="Например: 20% или 10 Br"
+              />
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label}>Адрес (для карт)</label>
+              <input
+                className={styles.input}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Город, улица, дом"
+              />
+            </div>
+          </>
+        )}
+
+        {/* ДИНАМИЧЕСКИЕ ПОЛЯ ДЛЯ ОБЩЕГО (ЦЕНА) */}
+        {category === "general" && (
           <div className={styles.field}>
-            <label className={styles.label}>Скидка</label>
+            <label className={styles.label}>Цена (Br), необязательно</label>
             <input
               className={styles.input}
-              value={discount}
-              onChange={(e) => setDiscount(e.target.value)}
-              placeholder="Например: 20% или 10 Br"
+              type="number"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              onWheel={(e) => e.currentTarget.blur()}
+              placeholder="0"
             />
           </div>
         )}
 
         <div className={styles.field}>
-          <label className={styles.label}>Картинка, необязательно</label>
-          <ImageUploader value={imageUrl} onChange={setImageUrl} />
+          <label className={styles.label}>Фотографии (до 6 шт.)</label>
+          <MultiImageUploader values={imageUrls} onChange={setImageUrls} />
         </div>
 
         <div className={styles.field}>

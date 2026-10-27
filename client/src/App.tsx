@@ -20,11 +20,15 @@ import { ThemeProvider } from "./context/ThemeContext";
 import Verify from "./pages/Verify/Verify";
 import SecretAdmin from "./pages/SecretAdmin/SecretAdmin";
 import Settings from "./pages/Settings/Settings";
+import PrivacyPolicy from "./pages/Legal/PrivacyPolicy";
+import TermsOfService from "./pages/Legal/TermsOfService";
+import CookieConsent from "./components/CookieConsent/CookieConsent";
 
 function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <CookieConsent />
         <AuthProvider>
           <SocketProvider>
             <NotificationsProvider>
@@ -124,6 +128,8 @@ function App() {
                     </MainLayout>
                   }
                 />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<TermsOfService />} />
               </Routes>
             </NotificationsProvider>
           </SocketProvider>

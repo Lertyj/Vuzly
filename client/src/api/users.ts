@@ -13,6 +13,7 @@ export interface PublicUser {
   isMe: boolean;
   username: string;
   bio?: string;
+  isVerifiedBadge?: boolean;
 }
 
 export const updateMe = async (payload: {

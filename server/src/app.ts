@@ -14,8 +14,9 @@ import adminRouter from "./routes/admin";
 import savedRouter from "./routes/saved";
 import * as Sentry from "@sentry/node";
 import helmet from "helmet"; // <-- Добавили
-import mongoSanitize from "@exortek/express-mongo-sanitize";
+import { sanitizeMiddleware } from "./middleware/sanitize";
 import hpp from "hpp"; // <-- Добавили
+import pushRouter from "./routes/push";
 const app = express();
 app.set("trust proxy", 1);
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
@@ -35,7 +36,7 @@ app.use(express.json({ limit: "10kb" })); // Ограничиваем разме
 app.use(cookieParser());
 
 // Защита от NoSQL-инъекций (удаляет $ и точки из req.body, req.query, req.params)
-app.use(mongoSanitize());
+app.use(sanitizeMiddleware);
 
 // Защита от HTTP Parameter Pollution (когда ?id=1&id=2 превращается в массив)
 app.use(hpp());
@@ -57,6 +58,7 @@ app.use("/api/uploads", uploadsRouter);
 app.use("/api/notifications", notificationsRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/chat", chatRouter);
+app.use("/api/push", pushRouter);
 
 Sentry.setupExpressErrorHandler(app);
 export default app;

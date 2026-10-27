@@ -221,12 +221,20 @@
   border-radius: var(--radius-xl);
   font-weight: 700;
   font-size: 16px;
-  color: var(--text-primary);
+  color: var(
+    --text-primary
+  ); /* <-- ВОТ ЭТА СТРОКА ДЕЛАЕТ ТЕКСТ БЕЛЫМ В ТЕМНОЙ ТЕМЕ */
   cursor: pointer;
-  transition: border-color var(--transition-fast);
+  transition: all var(--transition-fast);
+  font-family: inherit; /* Чтобы шрифт наследовался от Inter */
 }
 .loadMoreBtn:hover {
-  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.loadMoreBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .empty,

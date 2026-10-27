@@ -4,6 +4,7 @@ import * as cookie from "cookie";
 import { verifyToken } from "./utils/jwt";
 import User from "./models/User";
 import * as Sentry from "@sentry/node";
+
 let io: Server;
 
 export const initSocket = (httpServer: HttpServer) => {
@@ -19,22 +20,30 @@ export const initSocket = (httpServer: HttpServer) => {
     try {
       const rawCookie = socket.handshake.headers.cookie;
       if (!rawCookie) return next(new Error("Нет куки"));
+
       const parsed = cookie.parse(rawCookie);
       const token = parsed[process.env.COOKIE_NAME || "studhub_token"];
+
       if (!token) return next(new Error("Нет токена"));
+
       const payload = verifyToken(token);
       const user = await User.findById(payload.userId);
+
       if (!user) return next(new Error("Пользователь не найден"));
+
       socket.data.userId = user._id.toString();
       next();
     } catch (err) {
+      Sentry.captureException(err);
       next(new Error("Ошибка авторизации сокета"));
     }
   });
 
   io.on("connection", (socket) => {
     const userId = socket.data.userId;
+    // Комната пользователя для уведомлений
     socket.join(userId);
+
     socket.on("disconnect", () => {});
   });
 

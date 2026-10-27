@@ -5,6 +5,7 @@ import Message from "../models/Message";
 import { requireAuth } from "../middleware/auth";
 import { logAction } from "../utils/logger";
 import { io } from "../socket";
+import { sendPushNotification } from "../utils/push";
 const router = Router();
 
 // GET /api/chat — получить все мои диалоги
@@ -130,8 +131,14 @@ router.post(
         (p) => p.toString() !== req.user!._id.toString(),
       );
       if (recipient) {
-        // Отправляем сообщение в комнату получателя
         io.to(recipient.toString()).emit("new_message", message);
+      }
+      if (recipient) {
+        await sendPushNotification(recipient.toString(), {
+          title: "Новое сообщение",
+          body: `${req.user!.username || req.user!.name} написал тебе: ${message.text.substring(0, 30)}${message.text.length > 30 ? "..." : ""}`,
+          url: `/messages/${conversation._id}`, // Открываем этот конкретный чат
+        });
       }
       logAction(req, "send_message", { conversationId: conversation._id });
 

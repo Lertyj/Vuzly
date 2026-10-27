@@ -17,7 +17,9 @@ export interface IPost extends Document {
   commentsCount: number;
   likesCount: number;
   tags: string[];
+  imageUrls: string[];
   address?: string; // <-- ДОБАВИЛИ
+  nearby?: string; // <-- ДОБАВИЛИ
   originalPost?: Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
@@ -25,7 +27,7 @@ export interface IPost extends Document {
 const PostSchema: Schema = new Schema(
   {
     title: { type: String, required: true, trim: true },
-    description: { type: String, required: true },
+    description: { type: String, required: true, set: (val: string) => val },
     category: {
       type: String,
       enum: ["job", "food", "fun", "teammate", "general"],
@@ -45,6 +47,8 @@ const PostSchema: Schema = new Schema(
     tags: [{ type: String, trim: true }],
     originalPost: { type: Schema.Types.ObjectId, ref: "Post", default: null },
     address: { type: String, default: "" },
+    nearby: { type: String, default: "", trim: true }, // <-- ДОБАВИЛИ
+    imageUrls: [{ type: String }],
   },
   { timestamps: true },
 );

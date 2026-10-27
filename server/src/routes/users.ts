@@ -6,6 +6,7 @@ import { validate } from "../middleware/validate";
 import { updateMeSchema } from "../validation/user";
 import { createNotification } from "../utils/notify";
 import cache from "../utils/cache";
+import { sendPushNotification } from "../utils/push";
 const router = Router();
 
 const serializeUser = (user: any, currentUserId?: string) => {
@@ -26,6 +27,8 @@ const serializeUser = (user: any, currentUserId?: string) => {
     followingCount: following.length,
     isFollowing: currentUserId ? followers.includes(currentUserId) : false,
     isMe: currentUserId ? currentUserId === user._id.toString() : false,
+    isVerifiedBadge: user.isVerifiedBadge || false, // <--- ВОТ ЭТА СТРОКА
+    bio: user.bio || "",
   };
 };
 
@@ -38,7 +41,7 @@ router.get(
   async (req: Request, res: Response) => {
     try {
       const user = await User.findById(req.params.id)
-        .populate("followers", "name username avatarUrl")
+        .populate("followers", "name username avatarUrl isVerifiedBadge")
         .lean();
       if (!user)
         return res.status(404).json({ message: "Пользователь не найден" });
@@ -58,7 +61,7 @@ router.get(
   async (req: Request, res: Response) => {
     try {
       const user = await User.findById(req.params.id)
-        .populate("following", "name username avatarUrl")
+        .populate("following", "name username avatarUrl isVerifiedBadge")
         .lean();
       if (!user)
         return res.status(404).json({ message: "Пользователь не найден" });
@@ -131,7 +134,7 @@ router.get("/search", optionalAuth, async (req: Request, res: Response) => {
 
     // Ищем по имени И по нику
     const users = await User.find({ $or: [{ name: rx }, { username: rx }] })
-      .select("name username avatarUrl followers following")
+      .select("name username avatarUrl followers following isVerifiedBadge")
       .limit(20)
       .lean();
 
@@ -189,6 +192,11 @@ router.post("/:id/follow", requireAuth, async (req: Request, res: Response) => {
         recipient: target._id,
         sender: me._id,
         type: "follow",
+      });
+      await sendPushNotification(target._id.toString(), {
+        title: "Новый подписчик!",
+        body: `${me.username || me.name} подписался на тебя`,
+        url: `/profile/${me._id}`,
       });
     }
 

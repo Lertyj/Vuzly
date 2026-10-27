@@ -8,6 +8,7 @@ export interface PostAuthor {
   email: string;
   avatarUrl?: string;
   username: string;
+  isVerifiedBadge?: boolean;
 }
 
 export interface Post {
@@ -17,6 +18,7 @@ export interface Post {
   category: PostCategory;
   price?: number;
   imageUrl?: string;
+  imageUrls?: string[];
   author: PostAuthor;
   isFollowingAuthor?: boolean;
   likesCount: number;
@@ -30,6 +32,7 @@ export interface Post {
   salaryMin?: number;
   salaryMax?: number;
   discount?: string;
+  nearby?: string;
   budget?: number;
   address?: string; // <-- ДОБАВИЛИ СЮДА
 }
@@ -42,9 +45,11 @@ export interface CreatePostPayload {
   salaryMin?: number;
   salaryMax?: number;
   discount?: string;
+  nearby?: string;
   budget?: number;
   address?: string; // <-- И СЮДА
   imageUrl?: string;
+  imageUrls?: string[];
   tags?: string[];
 }
 
@@ -66,6 +71,7 @@ export interface PostFilters {
   page?: number;
   tags?: string[];
   tag?: string;
+  nearby?: string;
 }
 
 export interface PostsResponse {
@@ -90,6 +96,7 @@ export const getPosts = async (
   if (filters.sort) params.sort = filters.sort;
   if (filters.page) params.page = String(filters.page);
   if (filters.tag) params.tag = filters.tag;
+  if (filters.nearby?.trim()) params.nearby = filters.nearby.trim();
   const { data } = await api.get("/posts", { params });
   return data;
 };
@@ -107,6 +114,7 @@ export const getFollowingPosts = async (
     params.maxPrice = String(filters.maxPrice);
   if (filters.sort) params.sort = filters.sort;
   if (filters.page) params.page = String(filters.page);
+  if (filters.nearby?.trim()) params.nearby = filters.nearby.trim();
   const { data } = await api.get("/posts/following", { params });
   return data;
 };

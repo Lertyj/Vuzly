@@ -12,19 +12,19 @@ import PostCard from "../../components/PostCard/PostCard";
 import ImageUploader from "../../components/ImageUploader/ImageUploader";
 import UsersListModal from "../../components/UsersListModal/UsersListModal";
 import SkeletonCard from "../../components/SkeletonCard/SkeletonCard";
-import { Bookmark, LogOut, Moon, Sun, X, Settings } from "lucide-react";
-import { useTheme } from "../../context/ThemeContext";
+import { Bookmark, X, Settings } from "lucide-react";
+import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
 import styles from "./Profile.module.css";
 
 const Profile: React.FC = () => {
-  const { user, logout, updateUser } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { user, updateUser } = useAuth();
   const navigate = useNavigate();
-  const [bio, setBio] = useState(user?.bio ?? ""); // <-- Добавили
+
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [username, setUsername] = useState(user?.username ?? "");
+  const [bio, setBio] = useState(user?.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
@@ -32,12 +32,10 @@ const Profile: React.FC = () => {
   );
   const [saving, setSaving] = useState(false);
 
-  // Модалка для подписчиков/подписок
   const [modalData, setModalData] = useState<{
     title: string;
     users: PublicUser[];
   } | null>(null);
-
   const [activeTab, setActiveTab] = useState<"posts" | "reposts">("posts");
   const [posts, setPosts] = useState<Post[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
@@ -77,16 +75,10 @@ const Profile: React.FC = () => {
     .join("")
     .toUpperCase();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate("/login");
-  };
-
   const handleSave = async (ev: React.FormEvent) => {
     ev.preventDefault();
     setMsg(null);
     setErrors({});
-
     const e: Record<string, string> = {};
     if (name.trim().length < 2) e.name = "Имя минимум 2 символа";
     if (!/^\S+@\S+\.\S+$/.test(email)) e.email = "Некорректный email";
@@ -102,8 +94,7 @@ const Profile: React.FC = () => {
         avatarUrl: avatarUrl.trim(),
         bio: bio.trim(),
       });
-
-      if (updateUser) updateUser(updatedUser); // Обновляем контекст без перезагрузки
+      if (updateUser) updateUser(updatedUser);
       setEditing(false);
       setMsg({ type: "ok", text: "Профиль обновлён" });
     } catch (err: any) {
@@ -125,6 +116,7 @@ const Profile: React.FC = () => {
     setEmail(user.email);
     setUsername(user.username ?? "");
     setAvatarUrl(user.avatarUrl ?? "");
+    setBio(user.bio ?? "");
     setErrors({});
     setEditing(false);
     setMsg(null);
@@ -132,13 +124,14 @@ const Profile: React.FC = () => {
 
   return (
     <div className={styles.page}>
-      {/* ШАПКА ПРОФИЛЯ */}
       <div className={styles.header}>
         <div className={styles.info}>
-          <h1 className={styles.name}>{user.name}</h1>
+          <h1 className={styles.name}>
+            {user.name}
+            {user.isVerifiedBadge && <VerifiedBadge size={24} />}
+          </h1>
           <p className={styles.email}>@{user.username || "user"}</p>
-          <p className={styles.bioText}>{user.bio}</p>{" "}
-          {/* <-- Выводим описание */}
+          <p className={styles.bioText}>{user.bio}</p>
           <div className={styles.stats}>
             <button className={styles.statBtn} onClick={openFollowers}>
               <strong>{user.followersCount || 0}</strong> подписчиков
@@ -148,7 +141,6 @@ const Profile: React.FC = () => {
             </button>
           </div>
         </div>
-
         <div className={styles.avatar}>
           {user.avatarUrl ? (
             <img src={user.avatarUrl} alt={user.name} />
@@ -159,9 +151,14 @@ const Profile: React.FC = () => {
       </div>
 
       <div className={styles.actionsRow}>
-        <button className={styles.editBtn} onClick={() => setEditing(true)}>
+        {/* Кнопка "Редактировать" (видна только на ПК) */}
+        <button
+          className={`${styles.editBtn} ${styles.desktopOnly}`}
+          onClick={() => setEditing(true)}
+        >
           Редактировать
         </button>
+
         <Link to="/saved" className={styles.editBtn}>
           <Bookmark size={16} /> Сохранённые
         </Link>
@@ -170,13 +167,12 @@ const Profile: React.FC = () => {
         </Link>
       </div>
 
-      {/* ВКЛАДКИ */}
       <div className={styles.tabs}>
         <button
           className={`${styles.tab} ${activeTab === "posts" ? styles.tabActive : ""}`}
           onClick={() => setActiveTab("posts")}
         >
-          Ветки
+          Посты
         </button>
         <button
           className={`${styles.tab} ${activeTab === "reposts" ? styles.tabActive : ""}`}
@@ -186,7 +182,6 @@ const Profile: React.FC = () => {
         </button>
       </div>
 
-      {/* СПИСОК ПОСТОВ */}
       <div>
         {loadingPosts ? (
           <>
@@ -203,12 +198,16 @@ const Profile: React.FC = () => {
               onDelete={(id) =>
                 setPosts((prev) => prev.filter((post) => post._id !== id))
               }
+              onUpdate={(u) =>
+                setPosts((prev) =>
+                  prev.map((post) => (post._id === u._id ? u : post)),
+                )
+              }
             />
           ))
         )}
       </div>
 
-      {/* МОДАЛКА ПОДПИСЧИКОВ */}
       {modalData && (
         <UsersListModal
           title={modalData.title}
@@ -217,7 +216,7 @@ const Profile: React.FC = () => {
         />
       )}
 
-      {/* МОДАЛКА РЕДАКТИРОВАНИЯ ПРОФИЛЯ */}
+      {/* МОДАЛКА РЕДАКТИРОВАНИЯ */}
       {editing && (
         <div className={styles.modalOverlay} onClick={handleCancel}>
           <div
@@ -230,7 +229,6 @@ const Profile: React.FC = () => {
                 <X size={20} />
               </button>
             </div>
-
             {msg && (
               <div
                 className={`${styles.serverMsg} ${msg.type === "ok" ? styles.msgOk : styles.msgErr}`}
@@ -238,7 +236,6 @@ const Profile: React.FC = () => {
                 {msg.text}
               </div>
             )}
-
             <form onSubmit={handleSave} noValidate>
               <div className={styles.field}>
                 <label className={styles.label}>Имя</label>
@@ -268,7 +265,6 @@ const Profile: React.FC = () => {
                   className={styles.textarea}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Пара слов о себе..."
                   maxLength={160}
                 />
               </div>

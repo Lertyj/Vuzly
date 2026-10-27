@@ -93,6 +93,9 @@
   font-weight: 700;
   color: var(--text-primary);
   text-decoration: none;
+  display: flex; /* <--- ДОБАВИЛИ */
+  align-items: center; /* <--- ДОБАВИЛИ */
+  gap: 4px; /* <--- ДОБАВИЛИ */
 }
 
 .authorName:hover {
@@ -109,7 +112,31 @@
   color: inherit;
   display: block;
 }
+/* Убираем жирный шрифт и делаем заголовок частью текста */
+.title {
+  font-size: 15px;
+  font-weight: 500; /* Было 600 */
+  color: var(--text-primary);
+  line-height: 1.5;
+}
 
+/* Стиль для общего блока текста */
+.postText {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  word-break: break-word;
+  white-space: pre-wrap; /* Сохраняем переносы строк */
+}
+.descriptionText {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+  word-break: break-word;
+  white-space: pre-wrap; /* <--- ГЛАВНАЯ МАГИЯ */
+}
 .title {
   font-size: 16px;
   font-weight: 600;
@@ -123,6 +150,7 @@
   color: var(--text-primary);
   margin: 0 0 12px;
   word-break: break-word;
+  white-space: pre-wrap;
 }
 
 .image {
@@ -305,6 +333,7 @@
   color: var(--text-primary);
   margin: 0 0 16px;
   word-break: break-word;
+  white-space: pre-wrap;
 }
 
 /* Картинка от края до края */
@@ -353,12 +382,56 @@
   color: var(--tertiary);
   background: var(--tertiary-bg);
 }
+.nearbyText {
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+}
+/* Карусель */
+/* --- КАРУСЕЛЬ ИЗОБРАЖЕНИЙ --- */
+.carousel {
+  display: flex;
+  gap: 8px; /* Отступ между фотографиями */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none; /* Скрываем скроллбар в Firefox */
+  /* Убираем border-radius и рамку у самого контейнера, чтобы они были у картинок */
+  margin-bottom: 12px;
+  width: 100%;
+  padding-bottom: 4px; /* Чуть-чуть места для тени, если будет */
+}
+
+.carousel::-webkit-scrollbar {
+  display: none; /* Скрываем скроллбар в Chrome/Safari */
+}
+
+.carouselImage {
+  /* ВОТ ГЛАВНЫЕ ИЗМЕНЕНИЯ */
+  flex: 0 0 85%; /* Картинка занимает 85% ширины, оставляя место для "подглядывания" следующей */
+  width: 85%;
+  height: 350px; /* Фиксированная высота, чтобы все фото были одинаковыми */
+  object-fit: cover;
+  border-radius: var(
+    --radius-md
+  ); /* Скругленные углы теперь у самой картинки */
+  border: 1px solid var(--border-color);
+  scroll-snap-align: start; /* Прилипает к левому краю */
+  background: var(--bg-body);
+}
+.carouselImage:only-child {
+  flex: 0 0 100%;
+  width: 100%;
+}
 /* =========================================
    АДАПТИВ ДЛЯ МОБИЛОК
    ========================================= */
 @media (max-width: 480px) {
   .post {
-    padding: 12px;
+    padding: 12px 8px;
     gap: 8px;
   }
 
@@ -367,7 +440,11 @@
     height: 36px;
     font-size: 14px;
   }
-
+  .carouselImage {
+    flex: 0 0 88%;
+    width: 88%;
+    height: 280px; /* Чуть меньше высота для телефонов */
+  }
   .followBtn {
     width: 20px;
     height: 20px;

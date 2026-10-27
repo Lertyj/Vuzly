@@ -19,7 +19,9 @@ import { toggleSaved } from "../../api/saved";
 import { toggleFollow } from "../../api/users";
 import { useAuth } from "../../context/AuthContext";
 import EditPostModal from "../EditPostModal/EditPostModal";
+import ImageModal from "../ImageModal/ImageModal";
 import { formatTimeAgo } from "../../utils/timeAgo";
+import VerifiedBadge from "../VerifiedBadge/VerifiedBadge";
 import styles from "./PostCard.module.css";
 
 type Props = {
@@ -35,7 +37,7 @@ const categoryClassMap: Record<Post["category"], string> = {
   food: styles.categoryFood,
   fun: styles.categoryFun,
   teammate: styles.categoryTeammate,
-  general: styles.categoryGeneral, // <-- Добавили
+  general: styles.categoryGeneral,
 };
 
 const PostCard: React.FC<Props> = ({
@@ -61,6 +63,12 @@ const PostCard: React.FC<Props> = ({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+
+  // Стейт для открытия картинки (храним индекс)
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(
+    null,
+  );
+
   const menuRef = useRef<HTMLDivElement>(null);
 
   const canManage = user?._id === post.author?._id || user?.role === "admin";
@@ -194,34 +202,55 @@ const PostCard: React.FC<Props> = ({
     );
   };
 
-  // Блок с ценой/зарплатой/скидкой в зависимости от категории
   const PriceDisplay = () => {
+    const elements = [];
+
     if (post.category === "job" && (post.salaryMin || post.salaryMax)) {
-      return (
-        <span className={styles.price}>
+      elements.push(
+        <span key="salary" className={styles.price}>
           {post.salaryMin ? `от ${post.salaryMin}` : ""}{" "}
           {post.salaryMax ? `до ${post.salaryMax}` : ""} Br
-        </span>
+        </span>,
       );
     }
-    if (post.category === "food" && post.discount) {
-      return (
-        <span className={styles.price} style={{ color: "var(--accent)" }}>
+
+    if (post.category === "fun" && post.budget) {
+      elements.push(
+        <span key="budget" className={styles.price}>
+          Бюджет: {post.budget} Br
+        </span>,
+      );
+    }
+
+    if (
+      (post.category === "food" || post.category === "fun") &&
+      post.discount
+    ) {
+      elements.push(
+        <span
+          key="discount"
+          className={styles.price}
+          style={{ color: "var(--accent)" }}
+        >
           Скидка: {post.discount}
-        </span>
+        </span>,
       );
     }
-    if (post.category === "fun" && post.discount) {
-      return (
-        <span className={styles.price} style={{ color: "var(--accent)" }}>
-          Скидка: {post.discount}
-        </span>
+
+    if (post.price && Number(post.price) > 0) {
+      elements.push(
+        <span key="price" className={styles.price}>
+          {post.price} Br
+        </span>,
       );
     }
-    if (post.category === "general" && post.price) {
-      return <span className={styles.price}>{post.price} Br</span>;
-    }
-    return null;
+
+    if (elements.length === 0) return null;
+    return (
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        {elements}
+      </div>
+    );
   };
 
   const Actions = () => (
@@ -256,6 +285,26 @@ const PostCard: React.FC<Props> = ({
     </div>
   );
 
+  // КАРУСЕЛЬ КАРТИНОК
+  const ImageCarousel = () => {
+    if (!post.imageUrls || post.imageUrls.length === 0) return null;
+
+    return (
+      <div className={styles.carousel}>
+        {post.imageUrls.map((url, i) => (
+          <img
+            key={i}
+            src={url}
+            alt={`${post.title} - фото ${i + 1}`}
+            className={styles.carouselImage}
+            onClick={() => setSelectedImageIndex(i)}
+            style={{ cursor: "pointer" }}
+          />
+        ))}
+      </div>
+    );
+  };
+
   // ==========================================
   // ВЕРСТКА ДЛЯ СТРАНИЦЫ ПОСТА (isDetailedView)
   // ==========================================
@@ -271,6 +320,7 @@ const PostCard: React.FC<Props> = ({
                 className={styles.authorName}
               >
                 {post.author?.username || post.author?.name || "Аноним"}
+                {post.author?.isVerifiedBadge && <VerifiedBadge size={15} />}
               </Link>
               <span className={styles.time}>
                 {formatTimeAgo(post.createdAt)}
@@ -281,13 +331,10 @@ const PostCard: React.FC<Props> = ({
 
           <div className={styles.contentDetailed}>
             <p className={styles.descriptionDetailed}>{post.description}</p>
-            {post.imageUrl && (
-              <img
-                src={post.imageUrl}
-                alt={post.title}
-                className={styles.imageDetailed}
-              />
-            )}
+
+            {/* ВЫВОДИМ КАРУСЕЛЬ */}
+            <ImageCarousel />
+
             <div className={styles.tagsAndPrice}>
               <div
                 style={{
@@ -298,7 +345,6 @@ const PostCard: React.FC<Props> = ({
                 }}
               >
                 <PriceDisplay />
-                {/* ВЫВОД АДРЕСА */}
                 {post.address && (
                   <a
                     href={`https://yandex.ru/maps/?text=${encodeURIComponent(post.address)}`}
@@ -308,6 +354,11 @@ const PostCard: React.FC<Props> = ({
                   >
                     📍 {post.address}
                   </a>
+                )}
+                {post.nearby && (
+                  <span className={styles.nearbyText}>
+                    🧭 Рядом с: {post.nearby}
+                  </span>
                 )}
               </div>
 
@@ -327,6 +378,7 @@ const PostCard: React.FC<Props> = ({
             <Actions />
           </div>
         </div>
+
         {editOpen && (
           <EditPostModal
             post={post}
@@ -335,6 +387,15 @@ const PostCard: React.FC<Props> = ({
               onUpdate?.(u);
               setEditOpen(false);
             }}
+          />
+        )}
+
+        {/* МОДАЛКА ДЛЯ КАРТИНКИ */}
+        {selectedImageIndex !== null && post.imageUrls && (
+          <ImageModal
+            images={post.imageUrls}
+            initialIndex={selectedImageIndex}
+            onClose={() => setSelectedImageIndex(null)}
           />
         )}
       </>
@@ -358,6 +419,7 @@ const PostCard: React.FC<Props> = ({
                 className={styles.authorName}
               >
                 {post.author?.username || post.author?.name || "Аноним"}
+                {post.author?.isVerifiedBadge && <VerifiedBadge size={15} />}
               </Link>
               <span className={styles.time}>
                 {formatTimeAgo(post.createdAt)}
@@ -369,14 +431,11 @@ const PostCard: React.FC<Props> = ({
           <Link to={`/post/${post._id}`} className={styles.contentLink}>
             <h3 className={styles.title}>{post.title}</h3>
             <p className={styles.description}>{post.description}</p>
-            {post.imageUrl && (
-              <img
-                src={post.imageUrl}
-                alt={post.title}
-                className={styles.image}
-              />
-            )}
           </Link>
+
+          {/* ВЫВОДИМ КАРУСЕЛЬ (вынес из Link, чтобы клик по фото открывал модалку, а не пост) */}
+          <ImageCarousel />
+
           <div className={styles.tagsAndPrice}>
             <div
               style={{
@@ -387,8 +446,6 @@ const PostCard: React.FC<Props> = ({
               }}
             >
               <PriceDisplay />
-
-              {/* ВОТ ОН, АДРЕС В ЛЕНТЕ */}
               {post.address && (
                 <a
                   href={`https://yandex.ru/maps/?text=${encodeURIComponent(post.address)}`}
@@ -398,6 +455,11 @@ const PostCard: React.FC<Props> = ({
                 >
                   📍 {post.address}
                 </a>
+              )}
+              {post.nearby && (
+                <span className={styles.nearbyText}>
+                  🧭 Рядом с: {post.nearby}
+                </span>
               )}
             </div>
 
@@ -415,6 +477,7 @@ const PostCard: React.FC<Props> = ({
           <Actions />
         </div>
       </div>
+
       {editOpen && (
         <EditPostModal
           post={post}
@@ -423,6 +486,15 @@ const PostCard: React.FC<Props> = ({
             onUpdate?.(u);
             setEditOpen(false);
           }}
+        />
+      )}
+
+      {/* МОДАЛКА ДЛЯ КАРТИНКИ */}
+      {selectedImageIndex !== null && post.imageUrls && (
+        <ImageModal
+          images={post.imageUrls}
+          initialIndex={selectedImageIndex}
+          onClose={() => setSelectedImageIndex(null)}
         />
       )}
     </>

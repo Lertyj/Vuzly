@@ -1,0 +1,164 @@
+.page {
+  padding: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+
+.tabs {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab {
+  padding: 12px 24px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tabActive {
+  border-bottom-color: var(--accent);
+  color: var(--text-primary);
+}
+
+/* Карточка пользователя */
+.userCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  margin-bottom: 12px;
+  gap: 16px;
+}
+
+.userInfo {
+  flex: 1;
+  min-width: 0; /* Позволяет тексту сжиматься */
+}
+
+.userName {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  word-break: break-word;
+}
+
+.userHandle {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.userEmail {
+  font-size: 14px;
+  color: var(--text-secondary);
+  word-break: break-all; /* Чтобы длинные email не растягивали экран */
+}
+
+.userActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.verifyBtn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-dark);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all var(--transition-fast);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.verifyBtnActive {
+  background: #1d9bf0; /* Синий цвет твиттера */
+  color: #fff;
+  border-color: #1d9bf0;
+}
+
+.roleSelect {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  border: 1px solid var(--border-dark);
+  cursor: pointer;
+  font-size: 14px;
+  outline: none;
+}
+
+/* Логи */
+.table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 12px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 14px;
+}
+
+/* =========================================
+   МОБИЛЬНАЯ ВЕРСИЯ (Главный фикс)
+   ========================================= */
+@media (max-width: 768px) {
+  .page {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .userCard {
+    flex-direction: column; /* Встаем в колонку */
+    align-items: flex-start;
+  }
+
+  .userActions {
+    width: 100%;
+    flex-direction: column; /* Кнопки друг под другом */
+    align-items: stretch;
+    margin-top: 8px;
+  }
+
+  .verifyBtn,
+  .roleSelect {
+    width: 100%;
+    justify-content: center;
+    padding: 12px; /* Удобно нажимать пальцем */
+  }
+}

@@ -10,7 +10,10 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
     const user = await User.findById(req.user!._id)
       .populate({
         path: "savedPosts",
-        populate: { path: "author", select: "name username avatarUrl" },
+        populate: {
+          path: "author",
+          select: "name username avatarUrl isVerifiedBadge",
+        },
       })
       .lean();
 

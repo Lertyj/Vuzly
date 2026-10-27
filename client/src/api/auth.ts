@@ -10,6 +10,7 @@ export interface AuthUser {
   followersCount: number;
   followingCount: number;
   bio?: string;
+  isVerifiedBadge?: boolean;
 }
 
 export interface AuthResponse {

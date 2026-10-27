@@ -1,0 +1,40 @@
+.switch {
+  width: 56px;
+  height: 32px;
+  border-radius: 20px;
+  background: var(--bg-active);
+  border: 1px solid var(--border-dark);
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.switchActive {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switchCircle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  transition: transform var(--transition-fast);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.switchActive .switchCircle {
+  transform: translateX(24px);
+  background: var(--accent-text);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}

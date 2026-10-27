@@ -1,7 +1,7 @@
 .page {
   max-width: 640px;
   margin: 0 auto;
-  padding: 24px 16px 80px;
+  padding: 24px 16px 0px;
 }
 
 /* =========================================
@@ -12,6 +12,7 @@
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 20px;
+  gap: 16px;
 }
 
 .info {
@@ -27,6 +28,7 @@
   margin: 0 0 4px;
   color: var(--text-primary);
   letter-spacing: -0.5px;
+  display: flex;
 }
 
 .email {
@@ -86,18 +88,18 @@
 /* Кнопки действий (Изменить, Сохраненные, Выйти) */
 .actionsRow {
   display: flex;
-  gap: 8px;
+  gap: 6px; /* Уменьшили расстояние между кнопками */
   margin-bottom: 24px;
-  flex-wrap: wrap;
+  width: 100%; /* Строго по ширине экрана */
 }
-
 .editBtn {
   flex: 1;
-  padding: 10px 12px;
+  min-width: 0; /* <--- ВАЖНО: позволяет кнопке сжиматься, а не вылезать за экран */
+  padding: 10px 8px;
   background: transparent;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
-  font-size: 13px; /* <-- УМЕНЬШИЛИ */
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   color: var(--text-primary);
@@ -105,8 +107,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  white-space: nowrap; /* <-- ЗАПРЕЩАЕМ ПЕРЕНОС */
+  gap: 4px; /* Уменьшили отступ между иконкой и текстом */
+  white-space: nowrap;
+  overflow: hidden; /* Если текст не влезет, он обрежется, а не растянет кнопку */
   transition: background var(--transition-fast);
 }
 
@@ -401,13 +404,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px; /* Фиксированная ширина */
+  width: 42px;
+  min-width: 42px; /* Шестеренка не сжимается */
   background: transparent;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   cursor: pointer;
   transition: background var(--transition-fast);
+  flex-shrink: 0;
 }
 
 .iconBtn:hover {
@@ -445,4 +450,18 @@
 
 .textarea:focus {
   border-color: var(--accent);
+}
+.desktopOnly {
+  display: flex;
+}
+@media (max-width: 768px) {
+  .desktopOnly {
+    display: none !important;
+  }
+  .name {
+    font-size: 22px;
+  }
+  .page {
+    padding: 24px 8px 0px;
+  }
 }

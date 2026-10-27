@@ -5,6 +5,8 @@ import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 import "./index.css";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import { registerSW } from "virtual:pwa-register";
+registerSW({ immediate: true });
 // Инициализация Sentry
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN || "",

@@ -155,6 +155,30 @@
 .footer {
   text-align: center;
 }
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.checkboxRow input {
+  margin-top: 3px;
+  cursor: pointer;
+}
+
+.checkboxRow a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.checkboxRow a:hover {
+  text-decoration: underline;
+}
 @media (max-width: 480px) {
   .page {
     padding: 12px; /* Уменьшили отступы страницы */

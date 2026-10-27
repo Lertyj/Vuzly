@@ -13,12 +13,13 @@ import cache, {
   invalidateCommentsCache,
 } from "../utils/cache";
 import { logAction } from "../utils/logger";
-
+import { sendPushNotification } from "../utils/push";
+import { optimizeCloudinaryUrl } from "../utils/optimizeImage";
 const router = Router();
 
-// Обновили список полей, добавили новые
+// ДОБАВИЛИ imageUrls В СПИСОК ПОЛЕЙ
 const POST_FIELDS =
-  "title description category price salaryMin salaryMax discount budget address imageUrl tags author likes commentsCount originalPost createdAt";
+  "title description category price salaryMin salaryMax discount budget address nearby imageUrl imageUrls tags author likes commentsCount originalPost createdAt";
 
 const serializePost = (
   post: any,
@@ -41,8 +42,20 @@ const serializePost = (
     ? repostedOriginalIds.includes(originalId)
     : false;
 
+  // УМНАЯ ЛОГИКА ДЛЯ СТАРЫХ ПОСТОВ
+  let finalImageUrls = obj.imageUrls || [];
+  if (finalImageUrls.length === 0 && obj.imageUrl) {
+    finalImageUrls = [obj.imageUrl];
+  }
+  const optimizedImageUrls = finalImageUrls.map((url: string) =>
+    optimizeCloudinaryUrl(url),
+  );
+  const optimizedImageUrl = optimizeCloudinaryUrl(obj.imageUrl);
+
   return {
     ...obj,
+    imageUrl: optimizedImageUrl, // <-- Оптимизированная старая картинка
+    imageUrls: optimizedImageUrls,
     likes: undefined,
     likesCount: likes.length,
     isLiked: currentUserId ? likes.includes(currentUserId) : false,
@@ -70,6 +83,10 @@ const buildFilter = (
     filter.price = {};
     if (query.minPrice) filter.price.$gte = Number(query.minPrice);
     if (query.maxPrice) filter.price.$lte = Number(query.maxPrice);
+  }
+  if (query.nearby && typeof query.nearby === "string" && query.nearby.trim()) {
+    const rx = new RegExp(query.nearby.trim(), "i");
+    filter.nearby = rx;
   }
   return filter;
 };
@@ -124,10 +141,13 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
           .limit(limit)
           .select(POST_FIELDS)
           .lean()
-          .populate("author", "name username avatarUrl")
+          .populate("author", "name username avatarUrl isVerifiedBadge")
           .populate({
             path: "originalPost",
-            populate: { path: "author", select: "name username avatarUrl" },
+            populate: {
+              path: "author",
+              select: "name username avatarUrl isVerifiedBadge",
+            },
           }),
         Post.countDocuments(filter),
       ]);
@@ -173,10 +193,13 @@ router.get(
           .limit(20)
           .select(POST_FIELDS)
           .lean()
-          .populate("author", "name username avatarUrl")
+          .populate("author", "name username avatarUrl isVerifiedBadge")
           .populate({
             path: "originalPost",
-            populate: { path: "author", select: "name username avatarUrl" },
+            populate: {
+              path: "author",
+              select: "name username avatarUrl isVerifiedBadge",
+            },
           });
         cache.set(cacheKey, rawPosts, 600);
       }
@@ -213,10 +236,13 @@ router.get("/mine", requireAuth, async (req: Request, res: Response) => {
       .sort({ createdAt: -1 })
       .select(POST_FIELDS)
       .lean()
-      .populate("author", "name username avatarUrl")
+      .populate("author", "name username avatarUrl isVerifiedBadge")
       .populate({
         path: "originalPost",
-        populate: { path: "author", select: "name username avatarUrl" },
+        populate: {
+          path: "author",
+          select: "name username avatarUrl isVerifiedBadge",
+        },
       });
 
     const userId = req.user!._id.toString();
@@ -256,10 +282,13 @@ router.get("/following", requireAuth, async (req: Request, res: Response) => {
         .limit(limit)
         .select(POST_FIELDS)
         .lean()
-        .populate("author", "name username avatarUrl")
+        .populate("author", "name username avatarUrl isVerifiedBadge")
         .populate({
           path: "originalPost",
-          populate: { path: "author", select: "name username avatarUrl" },
+          populate: {
+            path: "author",
+            select: "name username avatarUrl isVerifiedBadge",
+          },
         }),
       Post.countDocuments(filter),
     ]);
@@ -306,10 +335,13 @@ router.get(
           .sort({ createdAt: -1 })
           .select(POST_FIELDS)
           .lean()
-          .populate("author", "name username avatarUrl")
+          .populate("author", "name username avatarUrl isVerifiedBadge")
           .populate({
             path: "originalPost",
-            populate: { path: "author", select: "name username avatarUrl" },
+            populate: {
+              path: "author",
+              select: "name username avatarUrl isVerifiedBadge",
+            },
           });
         cache.set(cacheKey, rawPosts);
       }
@@ -340,10 +372,13 @@ router.get("/:id", optionalAuth, async (req: Request, res: Response) => {
       rawPost = await Post.findById(postId)
         .select(POST_FIELDS)
         .lean()
-        .populate("author", "name username avatarUrl")
+        .populate("author", "name username avatarUrl isVerifiedBadge")
         .populate({
           path: "originalPost",
-          populate: { path: "author", select: "name username avatarUrl" },
+          populate: {
+            path: "author",
+            select: "name username avatarUrl isVerifiedBadge",
+          },
         });
       if (!rawPost) return res.status(404).json({ message: "Пост не найден" });
       cache.set(cacheKey, rawPost);
@@ -380,11 +415,12 @@ router.post(
         discount,
         budget,
         address,
+        nearby,
         imageUrl,
+        imageUrls, // <-- ДОБАВИЛИ
         tags,
       } = req.body;
 
-      // ОБНОВЛЕННАЯ ПРОВЕРКА РОЛЕЙ
       if (
         category === "job" &&
         req.user!.role !== "company" &&
@@ -399,25 +435,19 @@ router.post(
         req.user!.role !== "entrepreneur" &&
         req.user!.role !== "admin"
       ) {
-        return res
-          .status(403)
-          .json({
-            message: "Только предприниматели могут публиковать предложения еды",
-          });
+        return res.status(403).json({
+          message: "Только предприниматели могут публиковать предложения еды",
+        });
       }
       if (
         category === "fun" &&
         req.user!.role !== "event_entrepreneur" &&
         req.user!.role !== "admin"
       ) {
-        return res
-          .status(403)
-          .json({
-            message: "Только организаторы могут публиковать развлечения",
-          });
+        return res.status(403).json({
+          message: "Только организаторы могут публиковать развлечения",
+        });
       }
-      // Для general и teammate ограничений нет — может любой
-
       const post = await Post.create({
         title,
         description,
@@ -427,15 +457,16 @@ router.post(
         salaryMax,
         discount,
         budget,
+        nearby,
         address,
-        imageUrl,
+        imageUrl: imageUrl || "",
+        imageUrls: imageUrls || [], // <-- ДОБАВИЛИ
         tags: tags || [],
         author: req.user!._id,
       });
-
       const populated = await post.populate(
         "author",
-        "name username avatarUrl",
+        "name username avatarUrl isVerifiedBadge",
       );
       invalidatePostsCache();
       logAction(req, "create_post", { postId: post._id, title });
@@ -445,6 +476,7 @@ router.post(
     }
   },
 );
+
 // POST /api/posts/:id/repost
 router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
   try {
@@ -476,6 +508,7 @@ router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
       discount: original.discount,
       budget: original.budget,
       imageUrl: original.imageUrl,
+      imageUrls: original.imageUrls, // <-- ДОБАВИЛИ
       tags: original.tags,
       author: req.user!._id,
       originalPost: original._id,
@@ -513,7 +546,9 @@ router.patch(
         discount,
         budget,
         address,
+        nearby,
         imageUrl,
+        imageUrls, // <-- ДОБАВИЛИ
         tags,
       } = req.body;
 
@@ -525,14 +560,16 @@ router.patch(
       if (salaryMax !== undefined) post.salaryMax = salaryMax;
       if (discount !== undefined) post.discount = discount;
       if (budget !== undefined) post.budget = budget;
-      if (address !== undefined) post.address = address; // <-- СОХРАНЯЕМ
+      if (address !== undefined) post.address = address;
       if (imageUrl !== undefined) post.imageUrl = imageUrl;
+      if (imageUrls !== undefined) post.imageUrls = imageUrls; // <-- ДОБАВИЛИ
       if (tags !== undefined) post.tags = tags;
+      if (nearby !== undefined) post.nearby = nearby;
 
       await post.save();
       const populated = await post.populate(
         "author",
-        "name username avatarUrl",
+        "name username avatarUrl isVerifiedBadge",
       );
       invalidatePostsCache();
       res.json(serializePost(populated, req.user!._id.toString()));
@@ -589,6 +626,11 @@ router.post("/:id/like", requireAuth, async (req: Request, res: Response) => {
         type: "like",
         post: post._id,
       });
+      await sendPushNotification(post.author.toString(), {
+        title: "Новый лайк!",
+        body: `Кому-то понравился твой пост «${post.title}»`,
+        url: `/post/${post._id}`,
+      });
     }
     await post.save();
     invalidatePostsCache();
@@ -615,7 +657,7 @@ router.get(
         comments = await Comment.find({ post: postId })
           .sort({ createdAt: 1 })
           .lean()
-          .populate("author", "name username avatarUrl");
+          .populate("author", "name username avatarUrl isVerifiedBadge");
         cache.set(cacheKey, comments);
       }
 
@@ -661,10 +703,14 @@ router.post(
         type: "comment",
         post: post._id,
       });
-
+      await sendPushNotification(post.author.toString(), {
+        title: "Новый комментарий!",
+        body: `Кто-то оставил комментарий под твоим постом «${post.title}»`,
+        url: `/post/${post._id}`,
+      });
       const populated = await comment.populate(
         "author",
-        "name username avatarUrl",
+        "name username avatarUrl isVerifiedBadge",
       );
       invalidateCommentsCache(post._id.toString());
       invalidatePostsCache();

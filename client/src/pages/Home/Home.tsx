@@ -34,7 +34,7 @@ const Home: React.FC = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-
+  const [nearbyFilter, setNearbyFilter] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
 
@@ -51,6 +51,7 @@ const Home: React.FC = () => {
     () => ({
       category: filter,
       search,
+      nearby: nearbyFilter, // <-- ДОБАВИЛИ
       minPrice: minPrice ? Number(minPrice) : undefined,
       maxPrice: maxPrice ? Number(maxPrice) : undefined,
       sort,
@@ -99,6 +100,7 @@ const Home: React.FC = () => {
     setMaxPrice("");
     setSort("new");
     setSearchInput("");
+    setNearbyFilter("");
   };
 
   return (
@@ -160,6 +162,7 @@ const Home: React.FC = () => {
               type="number"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
+              onWheel={(e) => e.currentTarget.blur()}
               placeholder="0"
             />
           </div>
@@ -170,7 +173,17 @@ const Home: React.FC = () => {
               type="number"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
+              onWheel={(e) => e.currentTarget.blur()}
               placeholder="∞"
+            />
+          </div>
+          <div className={styles.filterRow}>
+            <label className={styles.filterLabel}>Рядом с</label>
+            <input
+              className={styles.filterInput}
+              value={nearbyFilter}
+              onChange={(e) => setNearbyFilter(e.target.value)}
+              placeholder="БГУИР, общежитие..."
             />
           </div>
           <div className={styles.filterRow}>
@@ -230,7 +243,13 @@ const Home: React.FC = () => {
             post={post}
             onDelete={(id) =>
               setPosts((prev) => prev.filter((p) => p._id !== id))
-            } // <--- ВОТ ЭТО
+            }
+            // ВОТ ЭТА СТРОКА ОБНОВЛЯЕТ ПОСТ В ЛЕНТЕ:
+            onUpdate={(updated) =>
+              setPosts((prev) =>
+                prev.map((p) => (p._id === updated._id ? updated : p)),
+              )
+            }
           />
         ))}
       {!loading && hasMore && (
@@ -246,6 +265,7 @@ const Home: React.FC = () => {
             borderRadius: "12px",
             cursor: "pointer",
             fontWeight: 600,
+            color: "var(--text-primary)", // <--- ВОТ ЭТА СТРОКА ВСЁ ЧИНИТ
           }}
         >
           {loadingMore ? "Загрузка..." : "Показать еще"}

@@ -8,6 +8,7 @@ import {
 import ImageUploader from "../ImageUploader/ImageUploader";
 import { useAuth } from "../../context/AuthContext";
 import styles from "./EditPostModal.module.css";
+import MultiImageUploader from "../MultiImageUploader/MultiImageUploader";
 
 interface Props {
   post: Post;
@@ -17,7 +18,7 @@ interface Props {
 
 const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
   const { user } = useAuth();
-
+  const [nearby, setNearby] = useState(post.nearby ?? "");
   const [title, setTitle] = useState(post.title);
   const [description, setDescription] = useState(post.description);
   const [category, setCategory] = useState<PostCategory>(post.category);
@@ -33,7 +34,8 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
   const [budget, setBudget] = useState(post.budget ? String(post.budget) : "");
   const [address, setAddress] = useState(post.address ?? ""); // <-- ДОБАВИЛИ СТЕЙТ
 
-  const [imageUrl, setImageUrl] = useState(post.imageUrl ?? "");
+  const [imageUrls, setImageUrls] = useState<string[]>(post.imageUrls || []);
+
   const [tags, setTags] = useState(post.tags?.join(", ") || "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
@@ -55,7 +57,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
         title: title.trim(),
         description: description.trim(),
         category,
-        imageUrl: imageUrl || "",
+        imageUrls: imageUrls,
         tags: tags
           .split(",")
           .map((t) => t.trim())
@@ -67,6 +69,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
         discount: discount.trim(),
         budget: budget ? Number(budget) : undefined,
         address: address.trim(), // <-- ВОТ ГЛАВНЫЙ ФИКС! Передаем адрес
+        nearby: nearby.trim(),
       });
       onSaved(updated);
     } catch (err: any) {
@@ -126,7 +129,17 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
               )}
             </select>
           </div>
-
+          <div className={styles.field}>
+            <label className={styles.label}>
+              Рядом с чем находится? (желательно)
+            </label>
+            <input
+              className={styles.input}
+              value={nearby}
+              onChange={(e) => setNearby(e.target.value)}
+              placeholder="Например: БГТУ, 4 корпус"
+            />
+          </div>
           {/* ДИНАМИЧЕСКИЕ ПОЛЯ */}
           {category === "job" && (
             <>
@@ -137,6 +150,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
                   type="number"
                   value={salaryMin}
                   onChange={(e) => setSalaryMin(e.target.value)}
+                  onWheel={(e) => e.currentTarget.blur()}
                   placeholder="Необязательно"
                 />
               </div>
@@ -147,6 +161,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
                   type="number"
                   value={salaryMax}
                   onChange={(e) => setSalaryMax(e.target.value)}
+                  onWheel={(e) => e.currentTarget.blur()}
                   placeholder="Необязательно"
                 />
               </div>
@@ -168,16 +183,6 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
           {category === "fun" && (
             <>
               <div className={styles.field}>
-                <label className={styles.label}>Бюджет (Br)</label>
-                <input
-                  className={styles.input}
-                  type="number"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  placeholder="Сколько денег нужно"
-                />
-              </div>
-              <div className={styles.field}>
                 <label className={styles.label}>Скидка</label>
                 <input
                   className={styles.input}
@@ -197,6 +202,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
                 type="number"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
                 placeholder="0"
               />
             </div>
@@ -216,8 +222,8 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
           )}
 
           <div className={styles.field}>
-            <label className={styles.label}>Картинка, необязательно</label>
-            <ImageUploader value={imageUrl} onChange={setImageUrl} />
+            <label className={styles.label}>Фотографии (до 6 шт.)</label>
+            <MultiImageUploader values={imageUrls} onChange={setImageUrls} />
           </div>
 
           <div className={styles.field}>

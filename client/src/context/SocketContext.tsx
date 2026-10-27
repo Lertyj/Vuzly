@@ -16,10 +16,14 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
       setSocket(null);
       return;
     }
-    // Подключаемся к бэкенду (замени на свой URL при деплое)
-    const newSocket = io("/", {
+
+    // 1. Берем адрес бэкенда из переменных окружения (Vercel/Netlify)
+    const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+    // 2. Подключаемся НАПРЯМУЮ к Render, минуя прокси Netlify
+    const newSocket = io(SOCKET_URL, {
       withCredentials: true,
-      path: "/socket.io",
+      transports: ["websocket"], // <--- Принудительно используем WebSocket
     });
 
     setSocket(newSocket);
@@ -27,7 +31,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => {
       newSocket.disconnect();
     };
-  }, [user]);
+  }, [user]); // Убрал socket из зависимостей, чтобы избежать бесконечного цикла
 
   return (
     <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>

@@ -42,11 +42,21 @@
 .row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: center; /* <-- ВОТ ЭТО ВЫРАВНИВАЕТ ЭЛЕМЕНТЫ ПО ЦЕНТРУ ПО ВЕРТИКАЛИ */
   padding: 20px;
   border-bottom: 1px solid var(--border-color);
 }
 
+.buttonRow {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left; /* Чтобы текст не прыгал в центр */
+  color: inherit;
+}
 .labelWrap {
   display: flex;
   align-items: center;
@@ -57,6 +67,7 @@
 .label {
   font-size: 16px;
   font-weight: 500;
+  color: var(--text-primary);
 }
 
 .switch {
@@ -113,4 +124,210 @@
 
 .logoutBtn:hover {
   background: rgba(255, 96, 0, 0.05);
+}
+
+.infoBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--danger); /* Оранжевый фон */
+  color: #fff;
+  border: none;
+  padding: 0; /* <-- Убираем стандартные отступы кнопки */
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.infoBtn:hover {
+  transform: scale(1.1);
+}
+/* Прячем кнопку на ПК */
+.mobileOnly {
+  display: none;
+}
+/* =========================================
+   СТИЛИ ДЛЯ МОДАЛКИ РЕДАКТИРОВАНИЯ (КОПИЯ ИЗ PROFILE)
+   ========================================= */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modalContent {
+  background: var(--bg-surface);
+  width: 100%;
+  max-width: 500px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modalTitle {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.closeBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Поля ввода в модалке */
+.field {
+  margin-bottom: 16px;
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast);
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--accent);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 80px;
+  max-height: 200px;
+}
+
+.error {
+  font-size: 13px;
+  color: var(--danger);
+  margin-top: 6px;
+}
+
+/* Кнопки внизу модалки */
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btnPrimary {
+  flex: 1;
+  padding: 14px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btnPrimary:hover {
+  background: var(--accent-hover);
+}
+
+.btnPrimary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btnGhost {
+  flex: 1;
+  padding: 14px;
+  background: transparent;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: background var(--transition-fast);
+}
+
+.btnGhost:hover {
+  background: var(--bg-hover);
+}
+/* Юридические ссылки */
+.legalLinks {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  padding-bottom: 20px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.legalLinks a {
+  color: var(--text-tertiary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.legalLinks a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.dot {
+  color: var(--border-dark);
+  font-size: 10px;
+}
+@media (max-width: 768px) {
+  .mobileOnly {
+    display: flex !important;
+  }
 }
