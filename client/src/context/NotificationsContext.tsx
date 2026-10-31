@@ -6,12 +6,18 @@ import React, {
   useCallback,
 } from "react";
 import { getUnreadCount } from "../api/notifications";
+import { getIncomingLikesCount } from "../api/roommate";
+import { getUnreadChatsCount } from "../api/chat";
 import { useAuth } from "./AuthContext";
-import { useSocket } from "./SocketContext";
+
 interface NotificationsContextValue {
   unreadCount: number;
+  roommateIncomingCount: number;
+  chatUnreadCount: number;
   refresh: () => Promise<void>;
   setUnreadCount: (n: number) => void;
+  refreshRoommateCount: () => Promise<void>;
+  refreshChatCount: () => Promise<void>;
 }
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(
@@ -22,44 +28,57 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { user } = useAuth();
-  const socket = useSocket();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [roommateIncomingCount, setRoommateIncomingCount] = useState(0);
+  const [chatUnreadCount, setChatUnreadCount] = useState(0);
 
   const refresh = useCallback(async () => {
-    if (!user) {
-      setUnreadCount(0);
-      return;
-    }
+    if (!user) return setUnreadCount(0);
     try {
-      const count = await getUnreadCount();
-      setUnreadCount(count);
-    } catch {
-      // игнорируем
-    }
+      setUnreadCount(await getUnreadCount());
+    } catch {}
+  }, [user]);
+
+  const refreshRoommateCount = useCallback(async () => {
+    if (!user) return setRoommateIncomingCount(0);
+    try {
+      setRoommateIncomingCount(await getIncomingLikesCount());
+    } catch {}
+  }, [user]);
+
+  const refreshChatCount = useCallback(async () => {
+    if (!user) return setChatUnreadCount(0);
+    try {
+      setChatUnreadCount(await getUnreadChatsCount());
+    } catch {}
   }, [user]);
 
   useEffect(() => {
     refresh();
-  }, [refresh]);
+    refreshRoommateCount();
+    refreshChatCount();
 
-  // Слушаем сокет
-  useEffect(() => {
-    if (!socket) return;
-
-    const handleNewNotification = () => {
-      // Просто обновляем счетчик, когда прилетает пуш
+    if (!user) return;
+    const interval = setInterval(() => {
       refresh();
-    };
+      refreshRoommateCount();
+      refreshChatCount();
+    }, 30000);
 
-    socket.on("new_notification", handleNewNotification);
+    return () => clearInterval(interval);
+  }, [refresh, refreshRoommateCount, refreshChatCount, user]);
 
-    return () => {
-      socket.off("new_notification", handleNewNotification);
-    };
-  }, [socket, refresh]);
   return (
     <NotificationsContext.Provider
-      value={{ unreadCount, refresh, setUnreadCount }}
+      value={{
+        unreadCount,
+        roommateIncomingCount,
+        chatUnreadCount,
+        refresh,
+        setUnreadCount,
+        refreshRoommateCount,
+        refreshChatCount,
+      }}
     >
       {children}
     </NotificationsContext.Provider>

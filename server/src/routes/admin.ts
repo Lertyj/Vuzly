@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import UserAction from "../models/UserAction";
 import { requireAuth } from "../middleware/auth";
 import User from "../models/User";
+import RoommateLike from "../models/RoommateLike";
 const router = Router();
 
 // Мидлвар для проверки роли админа
@@ -11,7 +12,19 @@ const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
   }
   next();
 };
-
+router.delete(
+  "/roommate-reset",
+  requireAuth,
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      await RoommateLike.deleteMany({});
+      res.json({ message: "Все свайпы и мэтчи успешно сброшены!" });
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
 router.get(
   "/logs",
   requireAuth,

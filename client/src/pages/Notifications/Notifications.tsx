@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, UserPlus, MessageCircle } from "lucide-react";
+import { Heart, UserPlus, MessageCircle, Users } from "lucide-react";
 import {
   getNotifications,
   markAllRead,
@@ -93,6 +93,13 @@ const Notifications: React.FC = () => {
         </>
       );
     }
+    if (n.type === "roommate_like") {
+      return (
+        <>
+          <strong>{n.sender.name}</strong> лайкнул твою анкету соседа
+        </>
+      );
+    }
     return (
       <>
         <strong>{senderName}</strong>{" "}
@@ -117,6 +124,13 @@ const Notifications: React.FC = () => {
         </div>
       );
     }
+    if (type === "roommate_like") {
+      return (
+        <div className={`${styles.iconBadge} ${styles.iconRoommate}`}>
+          <Users size={12} />
+        </div>
+      );
+    }
     return (
       <div className={`${styles.iconBadge} ${styles.iconComment}`}>
         <MessageCircle size={12} />
@@ -125,6 +139,7 @@ const Notifications: React.FC = () => {
   };
 
   const getLink = (n: AppNotification): string => {
+    if (n.type === "roommate_like") return "/roommate?tab=incoming"; // <-- ДОБАВИЛИ
     if (n.type === "follow") return `/profile/${n.sender._id}`;
     if (n.post) return `/post/${n.post._id}`;
     return "/";

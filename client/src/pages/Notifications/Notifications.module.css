@@ -141,7 +141,10 @@
   align-items: center;
   margin-bottom: 24px;
 }
-
+.iconRoommate {
+  background: rgba(14, 197, 140, 0.15);
+  color: var(--accent);
+}
 .infoBtn {
   display: flex;
   align-items: center;

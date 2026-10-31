@@ -40,7 +40,21 @@ const AdminPage = () => {
       alert(err.response?.data?.message || "Ошибка при смене роли");
     }
   };
+  const handleResetSwipes = async () => {
+    if (
+      !window.confirm(
+        "Вы уверены, что хотите сбросить ВСЕ свайпы и мэтчи? Анкеты вернутся в поиск.",
+      )
+    )
+      return;
 
+    try {
+      await api.delete("/admin/roommate-reset");
+      alert("Свайпы успешно сброшены! Теперь все анкеты снова доступны.");
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Ошибка при сбросе");
+    }
+  };
   const handleToggleBadge = async (userId: string) => {
     try {
       const { data } = await api.patch(`/admin/users/${userId}/verify-badge`);
@@ -79,6 +93,29 @@ const AdminPage = () => {
         <div style={{ textAlign: "center", padding: 40 }}>Загрузка...</div>
       ) : activeTab === "users" ? (
         <div>
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              justifyContent: "flex-end",
+            }}
+          >
+            <button
+              onClick={handleResetSwipes}
+              style={{
+                padding: "10px 16px",
+                backgroundColor: "var(--danger)",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontWeight: 600,
+                fontSize: "14px",
+              }}
+            >
+              🔄 Сбросить свайпы (Roommate)
+            </button>
+          </div>
           {users.map((u) => (
             <div key={u._id} className={styles.userCard}>
               <div className={styles.userInfo}>

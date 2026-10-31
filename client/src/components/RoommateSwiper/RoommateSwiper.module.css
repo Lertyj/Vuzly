@@ -1,0 +1,243 @@
+.container {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.backBtn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  z-index: 10;
+}
+
+.backBtn:hover {
+  background: var(--bg-hover);
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.imageContainer {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background: var(--bg-hover);
+}
+
+.imageContainer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.matchBadge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--accent);
+  color: var(--accent-text);
+  padding: 6px 12px;
+  border-radius: var(--radius-round);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer; /* <--- Курсор-рука */
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.matchBadge:hover {
+  transform: scale(1.05); /* <--- Легкое увеличение при наведении */
+  box-shadow: var(--shadow-md);
+}
+
+.info {
+  padding: 20px;
+}
+
+.info h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+.info p {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.bio {
+  font-style: italic;
+  margin-top: 12px !important;
+  color: var(--text-primary) !important;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.dislikeBtn,
+.likeBtn,
+.commentBtn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.dislikeBtn:active,
+.likeBtn:active,
+.commentBtn:active {
+  transform: scale(0.9);
+}
+
+.dislikeBtn {
+  background: var(--bg-surface);
+  color: var(--danger);
+  border: 1px solid var(--border-color);
+}
+
+.commentBtn {
+  background: var(--bg-surface);
+  color: var(--tertiary);
+  border: 1px solid var(--border-color);
+  width: 48px;
+  height: 48px;
+}
+
+.likeBtn {
+  background: var(--bg-surface);
+  color: var(--accent);
+  border: 1px solid var(--border-color);
+}
+
+/* Анимации свайпа (их мы добавляем через JS) */
+.swipeLeft {
+  transform: translateX(-150%) rotate(-15deg);
+  opacity: 0;
+}
+
+.swipeRight {
+  transform: translateX(150%) rotate(15deg);
+  opacity: 0;
+}
+
+.refreshBtn {
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Модалка комментария */
+.commentOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.commentModal {
+  background: var(--bg-surface);
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 400px;
+}
+
+.commentModal h3 {
+  margin: 0 0 16px;
+  color: var(--text-primary);
+}
+
+.commentModal textarea {
+  width: 100%;
+  height: 100px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-body);
+  color: var(--text-primary);
+  resize: none;
+  margin-bottom: 16px;
+  font-family: inherit;
+  outline: none;
+}
+
+.commentActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.commentActions button {
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.commentActions button:first-child {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-dark);
+}
+
+.commentActions button:last-child {
+  background: var(--accent);
+  color: var(--accent-text);
+}

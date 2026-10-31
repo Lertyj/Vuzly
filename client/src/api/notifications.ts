@@ -1,7 +1,6 @@
 import api from "./axios";
 
-export type NotificationType = "like" | "follow" | "comment";
-
+export type NotificationType = "like" | "follow" | "comment" | "roommate_like";
 export interface NotificationSender {
   _id: string;
   name: string;

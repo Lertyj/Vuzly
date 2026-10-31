@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
-export type NotificationType = "like" | "follow" | "comment";
+export type NotificationType = "like" | "follow" | "comment" | "roommate_like";
 
 export interface INotification extends Document {
   recipient: Types.ObjectId; // кому пришло
@@ -23,7 +23,7 @@ const NotificationSchema: Schema = new Schema(
     sender: { type: Schema.Types.ObjectId, ref: "User", required: true },
     type: {
       type: String,
-      enum: ["like", "follow", "comment"],
+      enum: ["like", "follow", "comment", "roommate_like"],
       required: true,
     },
     post: { type: Schema.Types.ObjectId, ref: "Post", default: null },

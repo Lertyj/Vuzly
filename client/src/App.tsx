@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import MainLayout from "./layouts/MainLayout";
@@ -23,8 +23,20 @@ import Settings from "./pages/Settings/Settings";
 import PrivacyPolicy from "./pages/Legal/PrivacyPolicy";
 import TermsOfService from "./pages/Legal/TermsOfService";
 import CookieConsent from "./components/CookieConsent/CookieConsent";
+import Roommate from "./pages/Roommate/Roommate"; // <-- ИМПОРТ
 
 function App() {
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      const target = e.target as HTMLInputElement;
+      // Если крутим колесико над полем с цифрами — снимаем с него фокус
+      if (target && target.type === "number") {
+        target.blur();
+      }
+    };
+    document.addEventListener("wheel", handleWheel, { passive: true });
+    return () => document.removeEventListener("wheel", handleWheel);
+  }, []);
   return (
     <ThemeProvider>
       <BrowserRouter>
@@ -125,6 +137,14 @@ function App() {
                   element={
                     <MainLayout>
                       <Settings />
+                    </MainLayout>
+                  }
+                />
+                <Route
+                  path="/roommate"
+                  element={
+                    <MainLayout>
+                      <Roommate />
                     </MainLayout>
                   }
                 />

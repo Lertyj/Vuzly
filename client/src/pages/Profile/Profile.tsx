@@ -14,12 +14,14 @@ import UsersListModal from "../../components/UsersListModal/UsersListModal";
 import SkeletonCard from "../../components/SkeletonCard/SkeletonCard";
 import { Bookmark, X, Settings } from "lucide-react";
 import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
+import { Bell } from "lucide-react"; // Добавили Bell
+import { useNotifications } from "../../context/NotificationsContext";
 import styles from "./Profile.module.css";
 
 const Profile: React.FC = () => {
   const { user, updateUser } = useAuth();
   const navigate = useNavigate();
-
+  const { unreadCount } = useNotifications();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -161,6 +163,18 @@ const Profile: React.FC = () => {
 
         <Link to="/saved" className={styles.editBtn}>
           <Bookmark size={16} /> Сохранённые
+        </Link>
+        <Link
+          to="/notifications"
+          className={`${styles.iconBtn} ${styles.bellBtn}`}
+          title="Уведомления"
+        >
+          <Bell size={20} />
+          {unreadCount > 0 && (
+            <span className={styles.badge}>
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          )}
         </Link>
         <Link to="/settings" className={styles.iconBtn}>
           <Settings size={20} />

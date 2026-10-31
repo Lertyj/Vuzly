@@ -107,6 +107,7 @@ const Messages = () => {
                   (p) => p._id !== user?._id,
                 );
                 if (!otherUser) return null;
+                const isUnread = conv.unread?.includes(user?._id || ""); // <-- ПРОВЕРКА
 
                 return (
                   <Link
@@ -129,6 +130,7 @@ const Messages = () => {
                           : "Нет сообщений"}
                       </div>
                     </div>
+                    {isUnread && <div className={styles.unreadDot} />}
                   </Link>
                 );
               })}

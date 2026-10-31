@@ -6,16 +6,20 @@ import {
   ChatMessage,
   getConversationById,
   ChatUser,
-} from "../../api/chat";
+  markChatAsRead,
+} from "../../api/chat"; // <-- Импорт
 import { useAuth } from "../../context/AuthContext";
 import { useSocket } from "../../context/SocketContext";
 import { ArrowLeft, Send } from "lucide-react";
+import { useNotifications } from "../../context/NotificationsContext";
+
 import styles from "./ChatRoom.module.css";
 
 const ChatRoom = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const socket = useSocket();
+  const { refreshChatCount } = useNotifications(); // <-- Достаем функцию
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [otherUser, setOtherUser] = useState<ChatUser | null>(null); // <-- Добавили стейт для собеседника
@@ -23,10 +27,26 @@ const ChatRoom = () => {
   const [loading, setLoading] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Фокусируемся на инпуте, когда компонент монтируется
+    // Используем setTimeout, чтобы подождать, пока прогрузится DOM
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, []);
   // Загружаем сообщения и инфу о собеседнике
   useEffect(() => {
     if (!id) return;
 
+    markChatAsRead(id)
+      .then(() => {
+        refreshChatCount(); // Обновляем точку в навбаре
+      })
+      .catch(console.error);
     // 1. Загружаем сообщения
     getMessages(id).then((data) => {
       setMessages(data);
@@ -46,13 +66,14 @@ const ChatRoom = () => {
       socket.on("new_message", (newMsg: ChatMessage) => {
         if (newMsg.conversation === id) {
           setMessages((prev) => [...prev, newMsg]);
+          markChatAsRead(id).then(refreshChatCount);
         }
       });
       return () => {
         socket.off("new_message");
       };
     }
-  }, [id, socket, user?._id]);
+  }, [id, socket, user?._id, refreshChatCount]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -131,6 +152,7 @@ const ChatRoom = () => {
 
       <form onSubmit={handleSend} className={styles.form}>
         <input
+          ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Написать сообщение..."

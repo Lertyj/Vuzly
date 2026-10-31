@@ -12,8 +12,7 @@ import {
   User,
   LogOut,
   PlusCircle,
-  Bell,
-  Search,
+  Users,
   MessageSquare,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -22,10 +21,12 @@ import { useNotifications } from "../context/NotificationsContext";
 interface Props {
   children: React.ReactNode;
 }
+
 import { useTheme } from "../context/ThemeContext";
 const MainLayout: React.FC<Props> = ({ children }) => {
   const { user, loading, logout } = useAuth();
-  const { unreadCount } = useNotifications();
+  const { unreadCount, roommateIncomingCount, chatUnreadCount } =
+    useNotifications();
   const navigate = useNavigate();
   const { theme } = useTheme();
   const location = useLocation();
@@ -41,6 +42,7 @@ const MainLayout: React.FC<Props> = ({ children }) => {
     await logout();
     navigate("/login");
   };
+
   const isChatRoom = /^\/messages\/[^/]+$/.test(location.pathname);
   const initials = currentUser.name
     .split(" ")
@@ -75,20 +77,18 @@ const MainLayout: React.FC<Props> = ({ children }) => {
             Главная
           </NavLink>
           <NavLink
-            to="/notifications"
+            to="/roommate"
             className={({ isActive }) =>
               `${styles.navItem} ${isActive ? styles.navItemActive : ""}`
             }
           >
             <div className={styles.navItemWrap}>
-              <Bell size={20} />
-              {unreadCount > 0 && (
-                <span className={styles.badge}>
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
+              <Users size={20} />
+              {roommateIncomingCount > 0 && (
+                <span className={styles.badgeDot} />
               )}
             </div>
-            Уведомления
+            Соседи
           </NavLink>
           <NavLink
             to="/create"
@@ -107,7 +107,10 @@ const MainLayout: React.FC<Props> = ({ children }) => {
               `${styles.navItem} ${isActive ? styles.navItemActive : ""}`
             }
           >
-            <MessageSquare size={20} />
+            <div className={styles.navItemWrap}>
+              <MessageSquare size={20} />
+              {chatUnreadCount > 0 && <span className={styles.badgeDot} />}
+            </div>
             Сообщения
           </NavLink>
           {/* ----------------- */}
@@ -118,7 +121,10 @@ const MainLayout: React.FC<Props> = ({ children }) => {
                 `${styles.navItem} ${isActive ? styles.navItemActive : ""}`
               }
             >
-              <User size={20} />
+              <div className={styles.navItemWrap}>
+                <User size={20} />
+                {unreadCount > 0 && <span className={styles.badgeDot} />}
+              </div>
               Профиль
             </NavLink>
           )}
@@ -185,18 +191,17 @@ const MainLayout: React.FC<Props> = ({ children }) => {
             <Home size={22} />
           </NavLink>
           <NavLink
-            to="/notifications"
+            to="/roommate"
             className={({ isActive }) =>
               `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
             }
-            style={{ position: "relative" }}
           >
-            <Bell size={22} />
-            {unreadCount > 0 && (
-              <span className={styles.bottomBadge}>
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </span>
-            )}
+            <div style={{ position: "relative", display: "flex" }}>
+              <Users size={22} />
+              {roommateIncomingCount > 0 && (
+                <span className={styles.bottomBadgeDot} />
+              )}
+            </div>
           </NavLink>
           {user && (
             <Link
@@ -214,7 +219,12 @@ const MainLayout: React.FC<Props> = ({ children }) => {
               `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
             }
           >
-            <MessageSquare size={22} />
+            <div style={{ position: "relative", display: "flex" }}>
+              <MessageSquare size={22} />
+              {chatUnreadCount > 0 && (
+                <span className={styles.bottomBadgeDot} />
+              )}
+            </div>
           </NavLink>
 
           {user ? (
@@ -224,7 +234,10 @@ const MainLayout: React.FC<Props> = ({ children }) => {
                 `${styles.bottomItem} ${isActive ? styles.bottomItemActive : ""}`
               }
             >
-              <User size={22} />
+              <div style={{ position: "relative", display: "flex" }}>
+                <User size={22} />
+                {unreadCount > 0 && <span className={styles.bottomBadgeDot} />}
+              </div>
             </NavLink>
           ) : (
             <NavLink

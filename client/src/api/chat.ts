@@ -19,6 +19,7 @@ export interface Conversation {
   _id: string;
   participants: ChatUser[];
   lastMessage?: ChatMessage;
+  unread: string[]; // <-- ДОБАВИЛИ
   updatedAt: string;
 }
 
@@ -26,7 +27,13 @@ export const getConversations = async (): Promise<Conversation[]> => {
   const { data } = await api.get("/chat");
   return data;
 };
-
+export const markChatAsRead = async (id: string): Promise<void> => {
+  await api.patch(`/chat/${id}/read`);
+};
+export const getUnreadChatsCount = async (): Promise<number> => {
+  const { data } = await api.get("/chat/unread-total");
+  return data.count;
+};
 export const startConversation = async (
   userId: string,
 ): Promise<{ _id: string }> => {

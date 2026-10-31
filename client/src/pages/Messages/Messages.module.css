@@ -10,7 +10,14 @@
   margin: 0 0 20px;
   letter-spacing: -1px;
 }
-
+.unreadDot {
+  width: 10px;
+  height: 10px;
+  background: var(--danger);
+  border-radius: 50%;
+  margin-left: auto; /* Прижимаем к правому краю */
+  flex-shrink: 0;
+}
 /* Стили для инпута поиска */
 .searchBox {
   display: flex;
