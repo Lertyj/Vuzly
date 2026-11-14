@@ -34,6 +34,10 @@ router.post("/", requireAuth, (req: Request, res: Response) => {
     try {
       // 1. СЖИМАЕМ И КОНВЕРТИРУЕМ В WEBP С ПОМОЩЬЮ SHARP
       const webpBuffer = await sharp(req.file.buffer)
+        .resize({
+          width: 1000,
+          withoutEnlargement: true,
+        })
         .webp({ quality: 70 }) // 80 - оптимальное качество (файл легкий, картинка четкая)
         .toBuffer();
 
@@ -41,7 +45,7 @@ router.post("/", requireAuth, (req: Request, res: Response) => {
       const uploadFromBuffer = (buffer: Buffer) => {
         return new Promise((resolve, reject) => {
           // Генерируем уникальное имя для файла
-          const uniqueFileName = `img_${Date.now()}_${Math.floor(Math.random() * 10000)}.webp`;
+          const uniqueFileName = `img_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
 
           const cld_upload_stream = cloudinary.uploader.upload_stream(
             {

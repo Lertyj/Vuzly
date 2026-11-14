@@ -72,7 +72,11 @@ const Messages = () => {
               >
                 <div className={styles.avatar}>
                   {u.avatarUrl ? (
-                    <img src={u.avatarUrl} alt={u.name} />
+                    <img
+                      src={u.avatarUrl}
+                      alt={u.name}
+                      referrerPolicy="no-referrer"
+                    />
                   ) : (
                     initials(u.name)
                   )}
@@ -117,7 +121,11 @@ const Messages = () => {
                   >
                     <div className={styles.avatar}>
                       {otherUser.avatarUrl ? (
-                        <img src={otherUser.avatarUrl} alt={otherUser.name} />
+                        <img
+                          src={otherUser.avatarUrl}
+                          alt={otherUser.name}
+                          referrerPolicy="no-referrer"
+                        />
                       ) : (
                         initials(otherUser.name)
                       )}

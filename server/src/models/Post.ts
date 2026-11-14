@@ -1,6 +1,12 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
-export type PostCategory = "job" | "food" | "fun" | "teammate" | "general";
+export type PostCategory =
+  | "job"
+  | "food"
+  | "fun"
+  | "teammate"
+  | "general"
+  | "services";
 
 export interface IPost extends Document {
   title: string;
@@ -18,8 +24,13 @@ export interface IPost extends Document {
   likesCount: number;
   tags: string[];
   imageUrls: string[];
+  location?: {
+    lat: number;
+    lng: number;
+  };
   address?: string; // <-- ДОБАВИЛИ
   nearby?: string; // <-- ДОБАВИЛИ
+  serviceType?: "provide" | "need";
   originalPost?: Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
@@ -30,7 +41,7 @@ const PostSchema: Schema = new Schema(
     description: { type: String, required: true, set: (val: string) => val },
     category: {
       type: String,
-      enum: ["job", "food", "fun", "teammate", "general"],
+      enum: ["job", "food", "fun", "teammate", "general", "services"],
       required: true,
       index: true,
     },
@@ -44,11 +55,16 @@ const PostSchema: Schema = new Schema(
     likes: [{ type: Schema.Types.ObjectId, ref: "User" }],
     commentsCount: { type: Number, default: 0 },
     likesCount: { type: Number, default: 0 },
+    serviceType: { type: String, enum: ["provide", "need"] },
     tags: [{ type: String, trim: true }],
     originalPost: { type: Schema.Types.ObjectId, ref: "Post", default: null },
     address: { type: String, default: "" },
     nearby: { type: String, default: "", trim: true }, // <-- ДОБАВИЛИ
     imageUrls: [{ type: String }],
+    location: {
+      lat: { type: Number },
+      lng: { type: Number },
+    },
   },
   { timestamps: true },
 );

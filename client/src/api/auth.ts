@@ -5,7 +5,13 @@ export interface AuthUser {
   name: string;
   email: string;
   avatarUrl?: string;
-  role?: string;
+  role?:
+    | "user"
+    | "admin"
+    | "entrepreneur"
+    | "company"
+    | "event_entrepreneur"
+    | "manager";
   username: string;
   followersCount: number;
   followingCount: number;

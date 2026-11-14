@@ -188,7 +188,11 @@ const CommentSection: React.FC<Props> = ({ postId, onCountChange }) => {
             <div className={styles.avatarCol}>
               <Link to={`/profile/${c.author._id}`} className={styles.avatar}>
                 {c.author.avatarUrl ? (
-                  <img src={c.author.avatarUrl} alt={c.author.name} />
+                  <img
+                    src={c.author.avatarUrl}
+                    alt={c.author.name}
+                    referrerPolicy="no-referrer"
+                  />
                 ) : (
                   initials(c.author.name)
                 )}

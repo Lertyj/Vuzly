@@ -8,6 +8,7 @@ import { validate } from "../middleware/validate";
 import { registerSchema, loginSchema } from "../validation/auth";
 import { sendVerificationCode } from "../utils/mailer";
 import { logAction } from "../utils/logger";
+import { uploadAvatarToCloudinary } from "../utils/uploadAvatar";
 
 const router = Router();
 const COOKIE_NAME = process.env.COOKIE_NAME || "studhub_token";
@@ -223,18 +224,28 @@ router.get("/google/callback", async (req: Request, res: Response) => {
 
     let user = await User.findOne({ email: payload.email });
     if (!user) {
-      // Генерируем ник для гугл-аккаунта
-      const baseUsername = payload.email
-        .split("@")[0]
-        .replace(/[^a-z0-9]/g, "");
-      const uniqueUsername = `${baseUsername}_${Math.floor(Math.random() * 10000)}`;
+      // Если пользователь новый, загружаем его аватарку в Cloudinary
+      let finalAvatarUrl = payload.picture || "";
+
+      if (payload.picture) {
+        console.log("⏳ Загружаем аватарку Google в Cloudinary...");
+        const cloudinaryUrl = await uploadAvatarToCloudinary(payload.picture);
+        if (cloudinaryUrl) {
+          finalAvatarUrl = cloudinaryUrl; // Используем URL из Cloudinary
+          console.log("✅ Аватарка успешно перенесена!");
+        } else {
+          console.log(
+            "⚠️ Не удалось перенести аватарку, используем оригинальную ссылку Google.",
+          );
+        }
+      }
 
       user = await User.create({
         name: payload.name || "Google User",
-        username: uniqueUsername,
+        username: `google_${Math.floor(Math.random() * 10000)}`, // или своя логика
         email: payload.email,
         password: `google-oauth-${Math.random().toString(36).slice(-8)}`,
-        avatarUrl: payload.picture || "",
+        avatarUrl: finalAvatarUrl, // <-- Сохраняем URL из Cloudinary
         isVerified: true,
       });
     }

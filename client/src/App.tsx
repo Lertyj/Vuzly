@@ -24,7 +24,7 @@ import PrivacyPolicy from "./pages/Legal/PrivacyPolicy";
 import TermsOfService from "./pages/Legal/TermsOfService";
 import CookieConsent from "./components/CookieConsent/CookieConsent";
 import Roommate from "./pages/Roommate/Roommate"; // <-- ИМПОРТ
-
+import MapPage from "./pages/MapPage/MapPage";
 function App() {
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -150,6 +150,14 @@ function App() {
                 />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<TermsOfService />} />
+                <Route
+                  path="/map"
+                  element={
+                    <MainLayout>
+                      <MapPage />
+                    </MainLayout>
+                  }
+                />
               </Routes>
             </NotificationsProvider>
           </SocketProvider>

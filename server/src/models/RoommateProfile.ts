@@ -51,6 +51,7 @@ export interface IRoommateProfile extends Document {
   alcohol?: "never" | "weekends";
   pets?: "no_pets" | "have_pet" | "ok_with_pets";
   oppositeGender?: boolean;
+  isActive: boolean;
 }
 
 const RoommateProfileSchema: Schema = new Schema(
@@ -118,6 +119,7 @@ const RoommateProfileSchema: Schema = new Schema(
     alcohol: { type: String, enum: ["never", "weekends"] },
     pets: { type: String, enum: ["no_pets", "have_pet", "ok_with_pets"] },
     oppositeGender: { type: Boolean, default: false },
+    isActive: { type: Boolean, default: true },
     studyShift: { type: String, enum: ["first", "second"] }, // <-- ДОБАВИЛИ
   },
   { timestamps: true },

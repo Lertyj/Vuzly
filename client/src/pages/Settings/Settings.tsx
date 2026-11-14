@@ -145,11 +145,15 @@ const Settings: React.FC = () => {
       {showIosModal && <IosPushModal onClose={() => setShowIosModal(false)} />}
 
       {editingProfile && (
-        <div className={styles.modalOverlay} onClick={handleCloseEdit}>
-          <div
-            className={styles.modalContent}
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              handleCloseEdit();
+            }
+          }}
+        >
+          <div className={styles.modalContent}>
             {/* ... (форма редактирования точно такая же, как в Profile.tsx) ... */}
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>Редактировать профиль</h2>

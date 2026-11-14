@@ -54,27 +54,23 @@
 .row {
   display: flex;
   gap: 16px;
+  width: 100%; /* Добавили */
 }
 
 .row .field {
   flex: 1;
+  min-width: 0; /* <-- ВОТ ЭТО ГЛАВНЫЙ ФИКС. Запрещает инпутам выпирать */
 }
 
 .field {
   margin-bottom: 16px;
-}
-
-.label {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
+  width: 100%;
 }
 
 .input,
 .textarea {
   width: 100%;
+  max-width: 100%; /* На всякий случай */
   padding: 12px 14px;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);
@@ -83,6 +79,7 @@
   font-size: 15px;
   font-family: inherit;
   outline: none;
+  box-sizing: border-box; /* Чтобы padding не увеличивал ширину */
 }
 
 .textarea {
@@ -168,4 +165,10 @@
   border-radius: var(--radius-md);
   font-size: 14px;
   margin-bottom: 16px;
+}
+@media (max-width: 480px) {
+  .row {
+    flex-direction: column; /* На телефонах ставим поля друг под другом */
+    gap: 0; /* Убираем лишний отступ, так как у .field уже есть margin-bottom */
+  }
 }

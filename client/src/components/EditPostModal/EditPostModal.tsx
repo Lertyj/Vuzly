@@ -33,7 +33,9 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
   const [discount, setDiscount] = useState(post.discount ?? "");
   const [budget, setBudget] = useState(post.budget ? String(post.budget) : "");
   const [address, setAddress] = useState(post.address ?? ""); // <-- ДОБАВИЛИ СТЕЙТ
-
+  const [serviceType, setServiceType] = useState<"provide" | "need">(
+    post.serviceType || "provide",
+  );
   const [imageUrls, setImageUrls] = useState<string[]>(post.imageUrls || []);
 
   const [tags, setTags] = useState(post.tags?.join(", ") || "");
@@ -70,6 +72,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
         budget: budget ? Number(budget) : undefined,
         address: address.trim(), // <-- ВОТ ГЛАВНЫЙ ФИКС! Передаем адрес
         nearby: nearby.trim(),
+        serviceType: category === "services" ? serviceType : undefined,
       });
       onSaved(updated);
     } catch (err: any) {
@@ -80,7 +83,12 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div
+      className={styles.overlay}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <h2 className={styles.title}>Редактировать пост</h2>
 
@@ -118,15 +126,18 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
             >
               <option value="general">{CATEGORY_LABELS.general}</option>
               <option value="teammate">{CATEGORY_LABELS.teammate}</option>
-              {["company", "admin"].includes(user?.role || "") && (
+              <option value="services">{CATEGORY_LABELS.services}</option>
+
+              {/* ДОБАВИЛИ manager ВО ВСЕ ПРОВЕРКИ */}
+              {["company", "admin", "manager"].includes(user?.role || "") && (
                 <option value="job">{CATEGORY_LABELS.job}</option>
               )}
-              {["entrepreneur", "admin"].includes(user?.role || "") && (
-                <option value="food">{CATEGORY_LABELS.food}</option>
-              )}
-              {["event_entrepreneur", "admin"].includes(user?.role || "") && (
-                <option value="fun">{CATEGORY_LABELS.fun}</option>
-              )}
+              {["entrepreneur", "admin", "manager"].includes(
+                user?.role || "",
+              ) && <option value="food">{CATEGORY_LABELS.food}</option>}
+              {["event_entrepreneur", "admin", "manager"].includes(
+                user?.role || "",
+              ) && <option value="fun">{CATEGORY_LABELS.fun}</option>}
             </select>
           </div>
           <div className={styles.field}>
@@ -220,7 +231,77 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
               />
             </div>
           )}
+          {category === "services" && (
+            <>
+              <div className={styles.field}>
+                <label className={styles.label}>Тип услуги</label>
+                <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
+                  <button
+                    type="button"
+                    className={`${styles.input} ${serviceType === "provide" ? styles.activeBtn : ""}`}
+                    onClick={() => setServiceType("provide")}
+                    style={{
+                      flex: 1,
+                      cursor: "pointer",
+                      background:
+                        serviceType === "provide"
+                          ? "var(--accent)"
+                          : "var(--bg-body)",
+                      color:
+                        serviceType === "provide"
+                          ? "var(--accent-text)"
+                          : "var(--text-primary)",
+                    }}
+                  >
+                    Предоставляю
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.input} ${serviceType === "need" ? styles.activeBtn : ""}`}
+                    onClick={() => setServiceType("need")}
+                    style={{
+                      flex: 1,
+                      cursor: "pointer",
+                      background:
+                        serviceType === "need"
+                          ? "var(--accent)"
+                          : "var(--bg-body)",
+                      color:
+                        serviceType === "need"
+                          ? "var(--accent-text)"
+                          : "var(--text-primary)",
+                    }}
+                  >
+                    Нуждаюсь
+                  </button>
+                </div>
+              </div>
 
+              {serviceType === "provide" ? (
+                <div className={styles.field}>
+                  <label className={styles.label}>Цена (Br)</label>
+                  <input
+                    className={styles.input}
+                    type="number"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="0"
+                  />
+                </div>
+              ) : (
+                <div className={styles.field}>
+                  <label className={styles.label}>Бюджет (Br)</label>
+                  <input
+                    className={styles.input}
+                    type="number"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    placeholder="Сколько готовы заплатить"
+                  />
+                </div>
+              )}
+            </>
+          )}
           <div className={styles.field}>
             <label className={styles.label}>Фотографии (до 6 шт.)</label>
             <MultiImageUploader values={imageUrls} onChange={setImageUrls} />

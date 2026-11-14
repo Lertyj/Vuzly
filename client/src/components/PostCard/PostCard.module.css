@@ -426,6 +426,33 @@
   flex: 0 0 100%;
   width: 100%;
 }
+/* Категории: используем наши основные яркие цвета */
+.categoryJob {
+  background: var(--tertiary);
+  color: #fff;
+} /* Работа — Фиолетовый */
+.categoryFood {
+  background: var(--danger);
+  color: #fff;
+} /* Еда — Оранжевый */
+.categoryFun {
+  background: var(--accent);
+  color: var(--accent-text);
+} /* Развлечения — Зеленый */
+
+/* А теперь повторяем цвета для остальных, чтобы было ярко */
+.categoryTeammate {
+  background: var(--tertiary);
+  color: #fff;
+} /* Тиммейты — Фиолетовый */
+.categoryGeneral {
+  background: var(--danger);
+  color: #fff;
+} /* Общее — Оранжевый */
+.categoryServices {
+  background: var(--accent);
+  color: var(--accent-text);
+} /* Услуги — Зеленый */
 /* =========================================
    АДАПТИВ ДЛЯ МОБИЛОК
    ========================================= */

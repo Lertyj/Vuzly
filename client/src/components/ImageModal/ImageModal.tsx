@@ -57,7 +57,12 @@ const ImageModal: React.FC<Props> = ({ images, initialIndex, onClose }) => {
   }, [currentIndex, onClose]);
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div
+      className={styles.overlay}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <button className={styles.closeBtn} onClick={onClose}>
         <X size={28} />
       </button>

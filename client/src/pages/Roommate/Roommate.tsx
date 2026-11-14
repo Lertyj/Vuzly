@@ -12,11 +12,18 @@ import {
   MessageCircle,
   X,
   Check,
+  Trash2,
+  Power,
 } from "lucide-react";
 import { startConversation } from "../../api/chat";
 import RoommateViewModal from "../../components/RoommateViewModal/RoommateViewModal";
 import { useNotifications } from "../../context/NotificationsContext";
 import styles from "./Roommate.module.css";
+import LoadingScreen from "../../components/LoadingScreen/LoadingScreen";
+import {
+  deleteRoommateProfile,
+  toggleRoommateStatus,
+} from "../../api/roommate"; // <-- Добавь функции
 
 const Roommate = () => {
   const { refreshRoommateCount } = useNotifications();
@@ -56,7 +63,31 @@ const Roommate = () => {
   useEffect(() => {
     fetchData();
   }, []);
+  const handleToggleStatus = async () => {
+    if (!profile) return;
+    try {
+      const updated = await toggleRoommateStatus(!profile.isActive);
+      setProfile({ ...profile, isActive: updated.isActive });
+    } catch (err) {
+      alert("Ошибка при смене статуса");
+    }
+  };
 
+  const handleDeleteProfile = async () => {
+    if (
+      !window.confirm(
+        "Вы уверены? Анкета и все ваши мэтчи будут удалены навсегда.",
+      )
+    )
+      return;
+    try {
+      await deleteRoommateProfile();
+      setProfile(null); // Очищаем стейт, возвращаемся к экрану "Заполнить анкету"
+      fetchData();
+    } catch (err) {
+      alert("Ошибка при удалении");
+    }
+  };
   const handleAction = async (
     targetUserId: string,
     action: "accept" | "reject",
@@ -75,7 +106,7 @@ const Roommate = () => {
     }
   };
 
-  if (loading) return <div className={styles.loading}>Загрузка...</div>;
+  if (loading) return <LoadingScreen />;
 
   return (
     <div className={styles.page}>
@@ -132,10 +163,24 @@ const Roommate = () => {
               <p>
                 {profile.university} • {profile.course} курс
               </p>
+
+              {!profile.isActive && (
+                <div
+                  style={{
+                    color: "var(--danger)",
+                    fontWeight: "bold",
+                    margin: "10px 0",
+                  }}
+                >
+                  ⚠️ Анкета скрыта из поиска
+                </div>
+              )}
+
               <div className={styles.actionsRow}>
                 <button
                   className={styles.btnPrimary}
                   onClick={() => setActiveTab("swiping")}
+                  disabled={!profile.isActive}
                 >
                   <Search size={18} /> Искать
                 </button>
@@ -144,6 +189,61 @@ const Roommate = () => {
                   onClick={() => setIsModalOpen(true)}
                 >
                   <Pencil size={20} />
+                </button>
+              </div>
+
+              {/* НОВЫЕ КНОПКИ УПРАВЛЕНИЯ */}
+              <div
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  marginTop: "16px",
+                  width: "100%",
+                  maxWidth: "300px",
+                }}
+              >
+                <button
+                  onClick={handleToggleStatus}
+                  style={{
+                    flex: 1,
+                    padding: "10px",
+                    borderRadius: "var(--radius-md)",
+                    background: profile.isActive
+                      ? "var(--bg-hover)"
+                      : "var(--accent)",
+                    color: profile.isActive
+                      ? "var(--text-primary)"
+                      : "var(--accent-text)",
+                    border: "1px solid var(--border-dark)",
+                    cursor: "pointer",
+                    fontWeight: 600,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                  }}
+                >
+                  <Power size={16} />{" "}
+                  {profile.isActive ? "На паузу" : "Активировать"}
+                </button>
+
+                <button
+                  onClick={handleDeleteProfile}
+                  style={{
+                    padding: "10px 16px",
+                    borderRadius: "var(--radius-md)",
+                    background: "transparent",
+                    color: "var(--danger)",
+                    border: "1px solid var(--danger)",
+                    cursor: "pointer",
+                    fontWeight: 600,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                  title="Удалить анкету"
+                >
+                  <Trash2 size={18} />
                 </button>
               </div>
             </div>
@@ -227,35 +327,6 @@ const Roommate = () => {
                   <p>{p.university}</p>
                 </div>
 
-                <button
-                  className={styles.msgBtn}
-                  onClick={() => handleMessage(p.user._id || p.user)}
-                >
-                  <MessageCircle size={20} /> Написать
-                </button>
-              </div>
-            ))
-          )}
-        </div>
-      )}
-
-      {activeTab === "matches" && (
-        <div className={styles.list}>
-          {matches.length === 0 ? (
-            <p className={styles.emptyText}>Пока нет взаимных лайков</p>
-          ) : (
-            matches.map((p) => (
-              <div key={p._id} className={styles.listCard}>
-                <img
-                  src={p.photoUrl || "/default-avatar.png"}
-                  className={styles.listAvatar}
-                />
-                <div className={styles.listInfo}>
-                  <h3>
-                    {p.firstName} {p.lastName}
-                  </h3>
-                  <p>{p.university}</p>
-                </div>
                 <button
                   className={styles.msgBtn}
                   onClick={() => handleMessage(p.user._id || p.user)}

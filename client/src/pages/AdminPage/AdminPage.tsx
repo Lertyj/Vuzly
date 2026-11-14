@@ -145,6 +145,7 @@ const AdminPage = () => {
                   <option value="entrepreneur">Entrepreneur</option>
                   <option value="company">Company</option>
                   <option value="event_entrepreneur">Event Entrepreneur</option>
+                  <option value="manager">Manager</option> {/* <-- ДОБАВИЛИ */}
                   {u.role === "admin" && <option value="admin">Admin</option>}
                 </select>
               </div>

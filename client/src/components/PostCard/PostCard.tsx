@@ -38,6 +38,7 @@ const categoryClassMap: Record<Post["category"], string> = {
   fun: styles.categoryFun,
   teammate: styles.categoryTeammate,
   general: styles.categoryGeneral,
+  services: styles.categoryServices,
 };
 
 const PostCard: React.FC<Props> = ({
@@ -71,7 +72,9 @@ const PostCard: React.FC<Props> = ({
 
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const canManage = user?._id === post.author?._id || user?.role === "admin";
+  const canManage =
+    user?._id === post.author?._id ||
+    ["admin", "manager"].includes(user?.role || "");
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -151,7 +154,11 @@ const PostCard: React.FC<Props> = ({
       <Link to={`/profile/${post.author?._id}`}>
         <div className={styles.avatar}>
           {post.author?.avatarUrl ? (
-            <img src={post.author.avatarUrl} alt={post.author.name} />
+            <img
+              src={post.author.avatarUrl}
+              alt={post.author.name}
+              referrerPolicy="no-referrer"
+            />
           ) : (
             initials(post.author?.name)
           )}
@@ -213,7 +220,14 @@ const PostCard: React.FC<Props> = ({
         </span>,
       );
     }
-
+    if (post.category === "services" && (post.price || post.budget)) {
+      elements.push(
+        <span key="service-price" className={styles.price}>
+          {post.serviceType === "provide" ? "Цена: " : "Бюджет: "}
+          {post.serviceType === "provide" ? post.price : post.budget} Br
+        </span>,
+      );
+    }
     if (post.category === "fun" && post.budget) {
       elements.push(
         <span key="budget" className={styles.price}>
@@ -320,8 +334,21 @@ const PostCard: React.FC<Props> = ({
                 className={styles.authorName}
               >
                 {post.author?.username || post.author?.name || "Аноним"}
-                {post.author?.isVerifiedBadge && <VerifiedBadge size={15} />}
               </Link>
+              {post.category === "services" && (
+                <span
+                  style={{
+                    fontSize: "12px",
+                    color: "var(--accent)",
+                    background: "var(--accent-bg)",
+                    padding: "2px 8px",
+                    borderRadius: "10px",
+                    fontWeight: 600,
+                  }}
+                >
+                  {post.serviceType === "provide" ? "Предоставляю" : "Нуждаюсь"}
+                </span>
+              )}
               <span className={styles.time}>
                 {formatTimeAgo(post.createdAt)}
               </span>

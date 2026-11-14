@@ -37,19 +37,78 @@ router.put("/me", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
+// PATCH /api/roommate/me/status — деактивация / активация
+router.patch("/me/status", requireAuth, async (req: Request, res: Response) => {
+  try {
+    const { isActive } = req.body;
+    const profile = await RoommateProfile.findOneAndUpdate(
+      { user: req.user!._id },
+      { isActive },
+      { new: true },
+    );
+    if (!profile) return res.status(404).json({ message: "Анкета не найдена" });
+    res.json(profile);
+  } catch (err) {
+    res.status(500).json({ message: (err as Error).message });
+  }
+});
+
+// DELETE /api/roommate/me — полное удаление анкеты
+router.delete("/me", requireAuth, async (req: Request, res: Response) => {
+  try {
+    await RoommateProfile.findOneAndDelete({ user: req.user!._id });
+    // Также удаляем все лайки, связанные с этим юзером
+    await RoommateLike.deleteMany({
+      $or: [{ sender: req.user!._id }, { receiver: req.user!._id }],
+    });
+    res.json({ message: "Анкета и все лайки удалены" });
+  } catch (err) {
+    res.status(500).json({ message: (err as Error).message });
+  }
+});
+
 // GET /api/roommate/match — анкеты для свайпа
+// GET /api/roommate/match — анкеты для свайпа (ВЗАИМНЫЙ ФИЛЬТР)
 router.get("/match", requireAuth, async (req: Request, res: Response) => {
   try {
+    const myProfile = await RoommateProfile.findOne({
+      user: req.user!._id,
+    }).lean();
+    if (!myProfile) return res.json([]);
+
     const myLikes = await RoommateLike.find({ sender: req.user!._id }).select(
       "receiver",
     );
     const excludedIds = myLikes.map((like) => like.receiver);
     excludedIds.push(req.user!._id);
 
-    const profiles = await RoommateProfile.find({
+    // МАТРИЦА СОВМЕСТИМОСТИ
+    // 1. Кого хочу видеть Я (Viewer accepts Target)
+    const viewerAcceptsTarget =
+      myProfile.oppositeGender === true
+        ? {} // Если я "Без разницы", я принимаю всех
+        : { gender: myProfile.gender }; // Если я "Только однополые", принимаю только свой пол
+
+    // 2. Кто хочет видеть МЕНЯ (Target accepts Viewer)
+    const targetAcceptsViewer = {
+      $or: [
+        { oppositeGender: true }, // Цели "Без разницы" принимают меня
+        { gender: myProfile.gender }, // Цели "Только однополые" принимают меня, если мой пол совпадает с их полом
+      ],
+    };
+
+    // Объединяем условия: И я хочу их, И они хотят меня
+    const filter = {
       user: { $nin: excludedIds },
       firstName: { $exists: true, $ne: "" },
-    }).populate("user", "name email avatarUrl");
+      isActive: true,
+      $and: [viewerAcceptsTarget, targetAcceptsViewer],
+    };
+
+    const profiles = await RoommateProfile.find(filter).populate(
+      "user",
+      "name email avatarUrl",
+    );
 
     res.json(profiles);
   } catch (err) {
@@ -57,11 +116,11 @@ router.get("/match", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/roommate/like — лайк или дизлайк (СОХРАНЯЕМ КОММЕНТАРИЙ)
+// POST /api/roommate/like — лайк или дизлайк
 router.post("/like", requireAuth, async (req: Request, res: Response) => {
   try {
     const { targetUserId, comment, isDislike } = req.body;
-    const senderId = req.user!._id; // <-- Инициализируем отправителя
+    const senderId = req.user!._id;
 
     if (isDislike) {
       await RoommateLike.findOneAndUpdate(
@@ -72,14 +131,12 @@ router.post("/like", requireAuth, async (req: Request, res: Response) => {
       return res.json({ success: true, matched: false });
     }
 
-    // Сохраняем лайк ВМЕСТЕ С КОММЕНТАРИЕМ
     await RoommateLike.findOneAndUpdate(
       { sender: senderId, receiver: targetUserId },
-      { status: "pending", comment }, // <-- comment берется из req.body
+      { status: "pending", comment },
       { upsert: true },
     );
 
-    // Проверяем взаимный лайк
     const reciprocalLike = await RoommateLike.findOne({
       sender: targetUserId,
       receiver: senderId,
@@ -100,7 +157,6 @@ router.post("/like", requireAuth, async (req: Request, res: Response) => {
       );
     }
 
-    // Уведомления
     await createNotification({
       recipient: targetUserId,
       sender: senderId,
@@ -121,7 +177,7 @@ router.post("/like", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/roommate/incoming — кто лайкнул меня (ОТДАЕМ КОММЕНТАРИЙ)
+// GET /api/roommate/incoming
 router.get("/incoming", requireAuth, async (req: Request, res: Response) => {
   try {
     const likes = await RoommateLike.find({
@@ -130,11 +186,12 @@ router.get("/incoming", requireAuth, async (req: Request, res: Response) => {
     }).populate({ path: "sender", select: "name avatarUrl username" });
 
     const senderIds = likes.map((l) => (l.sender as any)._id);
+    // Показываем только активные анкеты
     const profiles = await RoommateProfile.find({
       user: { $in: senderIds },
+      isActive: true,
     }).lean();
 
-    // Прикрепляем комментарий к анкете
     const result = profiles.map((profile: any) => {
       const like = likes.find(
         (l) => (l.sender as any)._id.toString() === profile.user.toString(),
@@ -148,7 +205,7 @@ router.get("/incoming", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/roommate/matches — взаимные лайки
+// GET /api/roommate/matches
 router.get("/matches", requireAuth, async (req: Request, res: Response) => {
   try {
     const myId = req.user!._id;
@@ -157,12 +214,19 @@ router.get("/matches", requireAuth, async (req: Request, res: Response) => {
       status: "matched",
     });
 
-    const matchedUserIds = matches.map((m) =>
-      m.sender.toString() === myId.toString() ? m.receiver : m.sender,
-    );
+    const matchedUserIdsSet = new Set<string>();
+    matches.forEach((m) => {
+      const otherId =
+        m.sender.toString() === myId.toString()
+          ? m.receiver.toString()
+          : m.sender.toString();
+      matchedUserIdsSet.add(otherId);
+    });
 
+    // Показываем только активные анкеты
     const profiles = await RoommateProfile.find({
-      user: { $in: matchedUserIds },
+      user: { $in: Array.from(matchedUserIdsSet) },
+      isActive: true,
     }).populate("user", "name avatarUrl email");
 
     res.json(profiles);
@@ -171,7 +235,7 @@ router.get("/matches", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/roommate/action — принять или отклонить входящий лайк
+// POST /api/roommate/action
 router.post("/action", requireAuth, async (req: Request, res: Response) => {
   try {
     const { targetUserId, action } = req.body;

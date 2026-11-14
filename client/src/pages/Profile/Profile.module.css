@@ -51,6 +51,11 @@
   flex-shrink: 0;
   overflow: hidden;
   border: 2px solid var(--border-color);
+  transition: opacity var(--transition-fast);
+}
+
+.avatar:hover {
+  opacity: 0.8;
 }
 
 .avatar img {

@@ -15,11 +15,13 @@ import cache, {
 import { logAction } from "../utils/logger";
 import { sendPushNotification } from "../utils/push";
 import { optimizeCloudinaryUrl } from "../utils/optimizeImage";
+import { getCoordinates } from "../utils/geocode";
+
 const router = Router();
 
-// ДОБАВИЛИ imageUrls В СПИСОК ПОЛЕЙ
+// ДОБАВИЛИ location В СПИСОК ПОЛЕЙ
 const POST_FIELDS =
-  "title description category price salaryMin salaryMax discount budget address nearby imageUrl imageUrls tags author likes commentsCount originalPost createdAt";
+  "title description category price salaryMin salaryMax discount budget address nearby location serviceType imageUrl imageUrls tags author likes commentsCount originalPost createdAt";
 
 const serializePost = (
   post: any,
@@ -88,6 +90,9 @@ const buildFilter = (
     const rx = new RegExp(query.nearby.trim(), "i");
     filter.nearby = rx;
   }
+  if (query.hasLocation === "true") {
+    filter.location = { $exists: true, $ne: null };
+  }
   return filter;
 };
 
@@ -117,7 +122,7 @@ router.get("/", optionalAuth, async (req: Request, res: Response) => {
     const skip = (page - 1) * limit;
     const isFirstPage = page === 1;
 
-    const cacheKey = `posts:all:${req.query.category || "all"}:${req.query.search || ""}:${req.query.tag || ""}:${req.query.minPrice || ""}:${req.query.maxPrice || ""}:${req.query.sort || "new"}`;
+    const cacheKey = `posts:all:${req.query.category || "all"}:${req.query.search || ""}:${req.query.tag || ""}:${req.query.minPrice || ""}:${req.query.maxPrice || ""}:${req.query.sort || "new"}:${req.query.nearby || ""}`;
     const following =
       req.user?.following?.map((id: any) => id.toString()) || [];
 
@@ -417,37 +422,47 @@ router.post(
         address,
         nearby,
         imageUrl,
-        imageUrls, // <-- ДОБАВИЛИ
+        imageUrls,
+        serviceType,
         tags,
       } = req.body;
 
       if (
         category === "job" &&
-        req.user!.role !== "company" &&
-        req.user!.role !== "admin"
-      ) {
-        return res
-          .status(403)
-          .json({ message: "Только компании могут публиковать вакансии" });
-      }
-      if (
-        category === "food" &&
-        req.user!.role !== "entrepreneur" &&
-        req.user!.role !== "admin"
+        !["company", "admin", "manager"].includes(req.user!.role)
       ) {
         return res.status(403).json({
-          message: "Только предприниматели могут публиковать предложения еды",
+          message: "Только компании или менеджеры могут публиковать вакансии",
+        });
+      }
+
+      if (
+        category === "food" &&
+        !["entrepreneur", "admin", "manager"].includes(req.user!.role)
+      ) {
+        return res.status(403).json({
+          message:
+            "Только предприниматели или менеджеры могут публиковать предложения еды",
         });
       }
       if (
         category === "fun" &&
-        req.user!.role !== "event_entrepreneur" &&
-        req.user!.role !== "admin"
+        !["event_entrepreneur", "admin", "manager"].includes(req.user!.role)
       ) {
         return res.status(403).json({
-          message: "Только организаторы могут публиковать развлечения",
+          message:
+            "Только организаторы или менеджеры могут публиковать развлечения",
         });
       }
+
+      let location;
+      if (address) {
+        const coords = await getCoordinates(address);
+        if (coords) {
+          location = coords;
+        }
+      }
+
       const post = await Post.create({
         title,
         description,
@@ -459,9 +474,11 @@ router.post(
         budget,
         nearby,
         address,
+        location, // <-- СОХРАНЯЕМ КООРДИНАТЫ
         imageUrl: imageUrl || "",
-        imageUrls: imageUrls || [], // <-- ДОБАВИЛИ
+        imageUrls: imageUrls || [],
         tags: tags || [],
+        serviceType,
         author: req.user!._id,
       });
       const populated = await post.populate(
@@ -508,8 +525,9 @@ router.post("/:id/repost", requireAuth, async (req: Request, res: Response) => {
       discount: original.discount,
       budget: original.budget,
       imageUrl: original.imageUrl,
-      imageUrls: original.imageUrls, // <-- ДОБАВИЛИ
+      imageUrls: original.imageUrls,
       tags: original.tags,
+      location: original.location, // <-- КОПИРУЕМ КООРДИНАТЫ ПРИ РЕПОСТЕ
       author: req.user!._id,
       originalPost: original._id,
     });
@@ -532,9 +550,12 @@ router.patch(
       if (!post) return res.status(404).json({ message: "Пост не найден" });
       if (
         post.author.toString() !== req.user!._id.toString() &&
-        req.user!.role !== "admin"
-      )
-        return res.status(403).json({ message: "Нет прав" });
+        !["admin", "manager"].includes(req.user!.role)
+      ) {
+        return res
+          .status(403)
+          .json({ message: "Нет прав на редактирование/удаление" });
+      }
 
       const {
         title,
@@ -546,9 +567,10 @@ router.patch(
         discount,
         budget,
         address,
+        serviceType,
         nearby,
         imageUrl,
-        imageUrls, // <-- ДОБАВИЛИ
+        imageUrls,
         tags,
       } = req.body;
 
@@ -560,11 +582,24 @@ router.patch(
       if (salaryMax !== undefined) post.salaryMax = salaryMax;
       if (discount !== undefined) post.discount = discount;
       if (budget !== undefined) post.budget = budget;
-      if (address !== undefined) post.address = address;
-      if (imageUrl !== undefined) post.imageUrl = imageUrl;
-      if (imageUrls !== undefined) post.imageUrls = imageUrls; // <-- ДОБАВИЛИ
-      if (tags !== undefined) post.tags = tags;
       if (nearby !== undefined) post.nearby = nearby;
+      if (serviceType !== undefined) post.serviceType = serviceType;
+      if (imageUrl !== undefined) post.imageUrl = imageUrl;
+      if (imageUrls !== undefined) post.imageUrls = imageUrls;
+      if (tags !== undefined) post.tags = tags;
+
+      // Если изменился адрес, обновляем координаты
+      if (address !== undefined) {
+        post.address = address;
+        if (address) {
+          const coords = await getCoordinates(address);
+          if (coords) {
+            post.location = coords;
+          }
+        } else {
+          post.location = undefined;
+        }
+      }
 
       await post.save();
       const populated = await post.populate(
@@ -586,7 +621,7 @@ router.delete("/:id", requireAuth, async (req: Request, res: Response) => {
     if (!post) return res.status(404).json({ message: "Пост не найден" });
     if (
       post.author.toString() !== req.user!._id.toString() &&
-      req.user!.role !== "admin"
+      !["admin", "manager"].includes(req.user!.role)
     ) {
       return res.status(403).json({ message: "Нет прав" });
     }

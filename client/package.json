@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@mr-igorinni/react-yandex-maps-fork": "^1.2.6-react19",
     "@react-oauth/google": "^0.13.5",
     "@sentry/react": "^11.8.0",
     "@sentry/tracing": "^7.120.4",

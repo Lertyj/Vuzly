@@ -10,6 +10,7 @@ export interface RoommateProfile {
   photoUrl?: string;
   bio?: string;
   isExtendedFilled: boolean;
+  isActive: boolean;
   studyShift?: "first" | "second"; // <-- ДОБАВИЛИ
   // Блок 2: Финансы
   housingStatus?: "searching_together" | "has_flat" | "dorm";

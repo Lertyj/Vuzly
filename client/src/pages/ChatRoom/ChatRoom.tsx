@@ -105,7 +105,11 @@ const ChatRoom = () => {
           <Link to={`/profile/${otherUser._id}`} className={styles.userLink}>
             <div className={styles.avatar}>
               {otherUser.avatarUrl ? (
-                <img src={otherUser.avatarUrl} alt={otherUser.name} />
+                <img
+                  src={otherUser.avatarUrl}
+                  alt={otherUser.name}
+                  referrerPolicy="no-referrer"
+                />
               ) : (
                 otherUser.name[0].toUpperCase()
               )}

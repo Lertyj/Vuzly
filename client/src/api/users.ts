@@ -14,6 +14,13 @@ export interface PublicUser {
   username: string;
   bio?: string;
   isVerifiedBadge?: boolean;
+  role?:
+    | "user"
+    | "admin"
+    | "entrepreneur"
+    | "company"
+    | "event_entrepreneur"
+    | "manager";
 }
 
 export const updateMe = async (payload: {

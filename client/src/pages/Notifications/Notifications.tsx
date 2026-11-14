@@ -68,44 +68,40 @@ const Notifications: React.FC = () => {
     const senderName = n.sender.name;
     const senderUsername = n.sender.username ? `@${n.sender.username}` : "";
 
-    if (n.type === "like") {
-      return (
-        <>
-          <strong>{senderName}</strong>{" "}
-          <span style={{ color: "var(--text-tertiary)" }}>
-            {senderUsername}
-          </span>{" "}
-          лайкнул твой пост
-          {n.post ? (
-            <span className={styles.postTitle}> «{n.post.title}»</span>
-          ) : null}
-        </>
-      );
-    }
-    if (n.type === "follow") {
-      return (
-        <>
-          <strong>{senderName}</strong>{" "}
-          <span style={{ color: "var(--text-tertiary)" }}>
-            {senderUsername}
-          </span>{" "}
-          подписался на тебя
-        </>
-      );
-    }
-    if (n.type === "roommate_like") {
-      return (
-        <>
-          <strong>{n.sender.name}</strong> лайкнул твою анкету соседа
-        </>
-      );
-    }
+    // Единая структура для всех типов уведомлений
     return (
-      <>
-        <strong>{senderName}</strong>{" "}
-        <span style={{ color: "var(--text-tertiary)" }}>{senderUsername}</span>{" "}
-        оставил комментарий
-      </>
+      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+        {/* Первая строка: Имя и ник */}
+        <div>
+          <strong style={{ fontSize: "15px", color: "var(--text-primary)" }}>
+            {senderName}
+          </strong>{" "}
+          <span
+            style={{
+              fontSize: "13px",
+              color: "var(--text-tertiary)",
+              fontWeight: "normal",
+            }}
+          >
+            {senderUsername}
+          </span>
+        </div>
+
+        {/* Вторая строка: Действие */}
+        <div style={{ fontSize: "14px", color: "var(--text-secondary)" }}>
+          {n.type === "like" && (
+            <>
+              лайкнул твой пост{" "}
+              {n.post ? (
+                <span className={styles.postTitle}>«{n.post.title}»</span>
+              ) : null}
+            </>
+          )}
+          {n.type === "follow" && <>подписался на тебя</>}
+          {n.type === "comment" && <>оставил комментарий</>}
+          {n.type === "roommate_like" && <>лайкнул твою анкету соседа</>}
+        </div>
+      </div>
     );
   };
 
@@ -179,7 +175,11 @@ const Notifications: React.FC = () => {
             >
               <div className={styles.avatar}>
                 {n.sender.avatarUrl ? (
-                  <img src={n.sender.avatarUrl} alt={n.sender.name} />
+                  <img
+                    src={n.sender.avatarUrl}
+                    alt={n.sender.name}
+                    referrerPolicy="no-referrer"
+                  />
                 ) : (
                   initials(n.sender.name)
                 )}

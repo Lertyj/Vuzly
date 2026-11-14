@@ -5,6 +5,7 @@ import { getPost, Post } from "../../api/posts";
 import PostCard from "../../components/PostCard/PostCard";
 import CommentSection from "../../components/CommentSection/CommentSection";
 import styles from "./PostPage.module.css";
+import LoadingScreen from "../../components/LoadingScreen/LoadingScreen";
 
 const PostPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -26,7 +27,7 @@ const PostPage: React.FC = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <div className={styles.loading}>Загрузка...</div>;
+  if (loading) return <LoadingScreen />;
 
   if (notFound || !post) {
     return (

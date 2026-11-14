@@ -49,6 +49,7 @@ const RoommateModal: React.FC<Props> = ({ initialData, onClose, onSaved }) => {
       firstName: "",
       lastName: "",
       isExtendedFilled: false,
+      isActive: true, // <-- ВОТ ЭТА СТРОКА ЧИНИТ ОШИБКУ
       oppositeGender: false,
     },
   );
@@ -77,7 +78,14 @@ const RoommateModal: React.FC<Props> = ({ initialData, onClose, onSaved }) => {
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div
+      className={styles.overlay}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.title}>Анкета соседа</h2>
@@ -431,23 +439,21 @@ const RoommateModal: React.FC<Props> = ({ initialData, onClose, onSaved }) => {
           />
 
           <div className={styles.field}>
-            <label className={styles.label}>
-              Согласие на проживание с противоположным полом
-            </label>
+            <label className={styles.label}>Кого вы ищете?</label>
             <div className={styles.optionsGrid}>
-              <button
-                type="button"
-                className={`${styles.optionBtn} ${form.oppositeGender === true ? styles.optionBtnActive : ""}`}
-                onClick={() => updateField("oppositeGender", true)}
-              >
-                Да, согласен
-              </button>
               <button
                 type="button"
                 className={`${styles.optionBtn} ${form.oppositeGender === false ? styles.optionBtnActive : ""}`}
                 onClick={() => updateField("oppositeGender", false)}
               >
-                Нет, только однополые
+                Только своего пола
+              </button>
+              <button
+                type="button"
+                className={`${styles.optionBtn} ${form.oppositeGender === true ? styles.optionBtnActive : ""}`}
+                onClick={() => updateField("oppositeGender", true)}
+              >
+                Любой пол
               </button>
             </div>
           </div>

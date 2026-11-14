@@ -1,6 +1,12 @@
 import api from "./axios";
 
-export type PostCategory = "job" | "food" | "fun" | "teammate" | "general";
+export type PostCategory =
+  | "job"
+  | "food"
+  | "fun"
+  | "teammate"
+  | "general"
+  | "services";
 
 export interface PostAuthor {
   _id: string;
@@ -28,12 +34,14 @@ export interface Post {
   commentsCount: number;
   tags?: string[];
   originalPost?: Post | null;
+  serviceType?: "provide" | "need";
   createdAt: string;
   salaryMin?: number;
   salaryMax?: number;
   discount?: string;
   nearby?: string;
   budget?: number;
+  location?: { lat: number; lng: number };
   address?: string; // <-- ДОБАВИЛИ СЮДА
 }
 
@@ -48,6 +56,7 @@ export interface CreatePostPayload {
   nearby?: string;
   budget?: number;
   address?: string; // <-- И СЮДА
+  serviceType?: "provide" | "need";
   imageUrl?: string;
   imageUrls?: string[];
   tags?: string[];
@@ -60,6 +69,7 @@ export const CATEGORY_LABELS: Record<PostCategory | "all", string> = {
   fun: "Развлечения",
   teammate: "Тиммейты",
   general: "Общее",
+  services: "Услуги",
 };
 
 export interface PostFilters {
@@ -96,7 +106,10 @@ export const getPosts = async (
   if (filters.sort) params.sort = filters.sort;
   if (filters.page) params.page = String(filters.page);
   if (filters.tag) params.tag = filters.tag;
+
+  // ВОТ ЭТА СТРОКА ЧИНИТ ФИЛЬТР:
   if (filters.nearby?.trim()) params.nearby = filters.nearby.trim();
+
   const { data } = await api.get("/posts", { params });
   return data;
 };

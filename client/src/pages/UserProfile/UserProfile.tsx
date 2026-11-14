@@ -8,6 +8,7 @@ import styles from "./UserProfile.module.css";
 import { MessageSquare } from "lucide-react";
 import { startConversation } from "../../api/chat";
 import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
+import LoadingScreen from "../../components/LoadingScreen/LoadingScreen";
 
 const UserProfile: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -67,7 +68,7 @@ const UserProfile: React.FC = () => {
     }
   };
 
-  if (loading) return <div className={styles.loading}>Загрузка...</div>;
+  if (loading) return <LoadingScreen />;
 
   if (notFound || !profile) {
     return (
@@ -113,7 +114,11 @@ const UserProfile: React.FC = () => {
 
         <div className={styles.avatar}>
           {profile.avatarUrl ? (
-            <img src={profile.avatarUrl} alt={profile.name} />
+            <img
+              src={profile.avatarUrl}
+              alt={profile.name}
+              referrerPolicy="no-referrer"
+            />
           ) : (
             initials
           )}

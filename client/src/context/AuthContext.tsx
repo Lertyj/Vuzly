@@ -26,11 +26,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    authApi
-      .getMe()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+    let isMounted = true;
+
+    const fetchUser = async (retries = 3) => {
+      try {
+        const user = await authApi.getMe();
+        if (isMounted) setUser(user);
+      } catch (err: any) {
+        if (!isMounted) return;
+
+        // Если сервер вернул 401, значит куки реально нет или она протухла
+        if (err.response?.status === 401) {
+          setUser(null);
+        }
+        // Если ошибка сети или сервер спит (5xx), пробуем еще раз
+        else if (retries > 0) {
+          console.log(
+            `Сервер просыпается (осталось попыток: ${retries})... Ждем 4 секунды.`,
+          );
+          setTimeout(() => fetchUser(retries - 1), 4000);
+          return; // Не отключаем loading, чтобы MainLayout показывал "Загрузку"
+        } else {
+          setUser(null); // Если 3 попытки не помогли
+        }
+      } finally {
+        if (isMounted && retries === 3) setLoading(false);
+      }
+    };
+
+    fetchUser();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const login = async (email: string, password: string) => {

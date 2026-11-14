@@ -145,7 +145,12 @@ const RoommateViewModal: React.FC<Props> = ({ profile, onClose }) => {
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div
+      className={styles.overlay}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <button className={styles.closeBtn} onClick={onClose}>

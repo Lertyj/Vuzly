@@ -5,8 +5,8 @@ export type UserRole =
   | "admin"
   | "entrepreneur"
   | "company"
-  | "event_entrepreneur";
-
+  | "event_entrepreneur"
+  | "manager";
 export interface IUser extends Document {
   name: string;
   username?: string;
@@ -51,7 +51,14 @@ const UserSchema: Schema = new Schema(
     bio: { type: String, default: "", maxlength: 160 }, // <-- ДОБАВИЛИ
     role: {
       type: String,
-      enum: ["user", "admin", "entrepreneur", "company", "event_entrepreneur"],
+      enum: [
+        "user",
+        "admin",
+        "entrepreneur",
+        "company",
+        "event_entrepreneur",
+        "manager",
+      ],
       default: "user",
     },
   },

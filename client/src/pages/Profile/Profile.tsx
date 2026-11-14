@@ -143,9 +143,18 @@ const Profile: React.FC = () => {
             </button>
           </div>
         </div>
-        <div className={styles.avatar}>
+        <div
+          className={styles.avatar}
+          onClick={() => setEditing(true)}
+          style={{ cursor: "pointer" }}
+          title="Изменить фото профиля"
+        >
           {user.avatarUrl ? (
-            <img src={user.avatarUrl} alt={user.name} />
+            <img
+              src={user.avatarUrl}
+              alt={user.name}
+              referrerPolicy="no-referrer"
+            />
           ) : (
             initials
           )}
@@ -232,11 +241,15 @@ const Profile: React.FC = () => {
 
       {/* МОДАЛКА РЕДАКТИРОВАНИЯ */}
       {editing && (
-        <div className={styles.modalOverlay} onClick={handleCancel}>
-          <div
-            className={styles.modalContent}
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              handleCancel();
+            }
+          }}
+        >
+          <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>Редактировать профиль</h2>
               <button className={styles.closeBtn} onClick={handleCancel}>

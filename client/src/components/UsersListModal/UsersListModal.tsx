@@ -14,7 +14,12 @@ const UsersListModal: React.FC<Props> = ({ title, users, onClose }) => {
   const initials = (name?: string) => (name ? name[0].toUpperCase() : "?");
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div
+      className={styles.overlay}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
@@ -33,7 +38,11 @@ const UsersListModal: React.FC<Props> = ({ title, users, onClose }) => {
             >
               <div className={styles.avatar}>
                 {u.avatarUrl ? (
-                  <img src={u.avatarUrl} alt={u.name} />
+                  <img
+                    src={u.avatarUrl}
+                    alt={u.name}
+                    referrerPolicy="no-referrer"
+                  />
                 ) : (
                   initials(u.name)
                 )}
