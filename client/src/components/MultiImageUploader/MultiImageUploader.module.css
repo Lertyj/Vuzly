@@ -24,22 +24,6 @@
   object-fit: cover;
 }
 
-.removeBtn {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .addBtn {
   display: flex;
   flex-direction: column;
@@ -68,4 +52,45 @@
 .error {
   font-size: 13px;
   color: var(--danger);
+}
+/* Общие стили для кнопок на превью */
+.rotateBtn,
+.removeBtn {
+  position: absolute;
+  top: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background var(--transition-fast);
+}
+
+.rotateBtn {
+  right: 48px; /* Сдвигаем левее крестика */
+}
+
+.removeBtn {
+  right: 8px;
+}
+
+.rotateBtn:hover,
+.removeBtn:hover {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.spin {
+  animation: spinAnim 1s linear infinite;
+}
+
+@keyframes spinAnim {
+  100% {
+    transform: rotate(360deg);
+  }
 }

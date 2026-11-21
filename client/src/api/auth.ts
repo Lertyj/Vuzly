@@ -12,6 +12,7 @@ export interface AuthUser {
     | "company"
     | "event_entrepreneur"
     | "manager";
+  subscriptionTier?: "none" | "plus";
   username: string;
   followersCount: number;
   followingCount: number;

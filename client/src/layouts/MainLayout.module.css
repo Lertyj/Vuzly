@@ -65,12 +65,6 @@
   color: var(--accent-text);
 }
 
-.sidebarFooter {
-  margin-top: auto;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-color);
-}
-
 .userCard {
   display: flex;
   align-items: center;
@@ -313,4 +307,7 @@
   .content {
     padding-bottom: 80px; /* Отступ под меню */
   }
+}
+.noPadding {
+  padding-bottom: 0 !important;
 }

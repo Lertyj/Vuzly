@@ -1,18 +1,23 @@
 .page {
   display: flex;
   flex-direction: column;
-  height: 100%; /* Теперь он будет занимать всю высоту родителя */
+  height: 100dvh; /* 100dvh лучше для мобилок, учитывает адресную строку */
   width: 100%;
   background: var(--bg-body);
   overflow: hidden;
 }
+
+/* Закрепленная шапка */
 .header {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 20px;
-  background: var(--bg-body);
+  padding: 16px 20px;
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
+  height: 72px;
+  flex-shrink: 0; /* Запрещаем сжимать */
+  z-index: 10;
 }
 
 .backBtn {
@@ -32,11 +37,10 @@
   font-weight: 700;
   color: var(--text-primary);
 }
-
 .messages {
-  flex: 1;
+  flex: 1; /* Занимает всё свободное место */
   padding: 24px;
-  overflow-y: auto;
+  overflow-y: auto; /* Скролл только тут */
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -58,11 +62,13 @@
 }
 
 .bubble {
+  position: relative; /* <--- ВОТ ЭТА СТРОКА ВСЁ ЧИНИТ */
   padding: 12px 16px;
   border-radius: var(--radius-lg);
   font-size: 15px;
   line-height: 1.4;
   word-break: break-word;
+  max-width: 100%; /* Чтобы не вылезало за края */
 }
 
 .bubbleMe {
@@ -95,11 +101,10 @@
   padding: 16px;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-color);
-
-  /* Безопасная зона для iPhone (чтобы инпут не перекрывался полоской снизу) */
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  flex-shrink: 0; /* Запрещаем сжимать */
+  padding-bottom: max(16px, env(safe-area-inset-bottom)); /* Для айфонов */
+  z-index: 10;
 }
-
 .input {
   flex: 1;
   padding: 14px 20px;
@@ -225,4 +230,505 @@
 
 .backBtn:hover {
   color: var(--accent);
+}
+/* Кнопка прикрепления файла */
+.attachBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.attachBtn:hover {
+  color: var(--accent);
+}
+
+/* Меню действий с сообщением */
+.messageMenu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 4px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+}
+.messageMenu button {
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+}
+.messageMenu button:hover {
+  background: var(--bg-hover);
+}
+.messageMenu .menuDanger {
+  color: var(--danger);
+}
+
+/* Удаленное сообщение */
+.bubbleDeleted {
+  font-style: italic;
+  opacity: 0.6;
+}
+.editedMark {
+  font-size: 10px;
+  float: right;
+  opacity: 0.7;
+}
+
+/* Модалка */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+.modalContent {
+  background: var(--bg-surface);
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid var(--border-dark);
+}
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.modalHeader h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.modalHeader button {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.profileInfo {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.bigAvatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--tertiary);
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  overflow: hidden;
+}
+.bigAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profileInfo h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.profileInfo p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.wallpaperSection {
+  background: var(--bg-body);
+  padding: 16px;
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+}
+.wallpaperSection h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.applyBtn {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.applyBtn:hover {
+  background: var(--accent-hover);
+}
+
+.deleteChatBtn {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.deleteChatBtn:hover {
+  background: var(--danger-bg);
+}
+
+/* Шапка с профилем */
+.userLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.userLink:hover .userName {
+  color: var(--accent);
+}
+.userName {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.userStatus {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Сетка картинок в сообщении */
+.msgImagesGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+  max-width: 250px;
+}
+.msgImage {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+}
+/* Если картинка одна — делаем её побольше */
+.msgImagesGrid:has(> img:only-child) .msgImage {
+  width: 250px;
+  height: auto;
+  max-height: 300px;
+}
+
+/* Меню сообщений */
+.msgMenuWrap {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 10;
+}
+.msgMenuBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 1; /* Убрали 0, теперь кнопка видна всегда */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.bubble:hover .msgMenuBtn {
+  opacity: 1;
+} /* Показываем меню при наведении на сообщение */
+.msgMenuBtn:hover {
+  color: var(--accent);
+}
+.messageMenu {
+  position: absolute;
+  top: 30px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 4px;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+}
+.menuRight {
+  right: 0;
+}
+.menuLeft {
+  left: 0;
+}
+.messageMenu button {
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.messageMenu button:hover {
+  background: var(--bg-hover);
+}
+.menuDanger {
+  color: var(--danger);
+}
+.msgText {
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+/* Меню сообщений (без троеточия, появляется по клику на пузырь) */
+.messageMenu {
+  position: absolute;
+  top: 100%;
+  margin-top: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+}
+.menuRight {
+  right: 0;
+}
+.menuLeft {
+  left: 0;
+}
+.messageMenu button {
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+}
+.messageMenu button:hover {
+  background: var(--bg-hover);
+}
+.menuDanger {
+  color: var(--danger) !important;
+}
+.menuDanger:hover {
+  background: var(--danger-bg) !important;
+}
+
+/* Цитата внутри сообщения (Telegram style) */
+.replyQuote {
+  background: rgba(0, 0, 0, 0.15);
+  border-left: 3px solid var(--accent);
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.bubbleThem .replyQuote {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.replyQuoteName {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.bubbleThem .replyQuoteName {
+  color: var(--text-primary);
+}
+.replyQuoteText {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* Плашка ответа над полем ввода */
+.replyPreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  padding: 8px 16px;
+  border-top: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+}
+.replyPreviewContent {
+  overflow: hidden;
+}
+.replyPreviewName {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.replyPreviewText {
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.closeReplyBtn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+}
+.closeReplyBtn:hover {
+  color: var(--danger);
+}
+/* Плашка ответа над полем ввода */
+.replyPreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent); /* Зеленая полоска слева */
+}
+
+.replyPreviewContent {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.replyPreviewName {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.replyPreviewText {
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.closeReplyBtn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background var(--transition-fast);
+}
+
+.closeReplyBtn:hover {
+  background: var(--bg-hover);
+  color: var(--danger);
+}
+
+/* Цитата внутри сообщения (Telegram style) */
+.replyQuote {
+  background: rgba(0, 0, 0, 0.15); /* Затемнение для зеленого пузыря */
+  border-left: 3px solid #ffffff; /* Белая полоска, чтобы выделялась на зеленом */
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Стили для чужого (темного) пузыря */
+.bubbleThem .replyQuote {
+  background: rgba(255, 255, 255, 0.08);
+  border-left-color: var(--accent); /* Зеленая полоска на темном */
+}
+
+.replyQuoteName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff; /* Белый текст на зеленом фоне */
+  margin-bottom: 2px;
+}
+
+.bubbleThem .replyQuoteName {
+  color: var(--accent); /* Зеленый текст на темном фоне */
+}
+
+.replyQuoteText {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8); /* Полупрозрачный белый на зеленом */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 250px;
+}
+
+.bubbleThem .replyQuoteText {
+  color: var(--text-secondary); /* Серый на темном */
+}
+
+/* Кнопка отмены в модалке (чтобы не была белой) */
+.modalCancelBtn {
+  flex: 1;
+  padding: 12px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-dark);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.modalCancelBtn:hover {
+  background: var(--bg-active);
 }

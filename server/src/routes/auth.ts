@@ -33,6 +33,7 @@ const publicUser = (user: any) => ({
   followingCount: user.following?.length || 0,
   bio: user.bio || "",
   isVerifiedBadge: user.isVerifiedBadge || false,
+  subscriptionTier: user.subscriptionTier || "none",
 });
 
 // --- Классическая регистрация ---

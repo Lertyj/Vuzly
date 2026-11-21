@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
-import { Upload, X } from "lucide-react";
+import { Upload, X, RotateCw } from "lucide-react";
 import { uploadImage } from "../../api/uploads";
 import styles from "./ImageUploader.module.css";
-
+import { rotateImageUrl } from "../../utils/rotateImage";
 interface Props {
   value?: string;
   onChange: (url: string) => void;
@@ -12,6 +12,7 @@ const ImageUploader: React.FC<Props> = ({ value, onChange }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [rotating, setRotating] = useState(false);
   const [error, setError] = useState("");
 
   const handleFile = async (file: File) => {
@@ -53,17 +54,41 @@ const ImageUploader: React.FC<Props> = ({ value, onChange }) => {
   const handleRemove = () => {
     onChange("");
   };
+  const handleRotate = async () => {
+    if (!value || rotating) return;
+    setRotating(true);
+    try {
+      const newUrl = await rotateImageUrl(value);
+      if (newUrl) onChange(newUrl);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setRotating(false);
+    }
+  };
 
   return (
     <div className={styles.wrapper}>
       {value ? (
         <div className={styles.preview}>
           <img src={value} alt="Превью" />
+
+          <button
+            type="button"
+            className={styles.rotateBtn}
+            onClick={handleRotate}
+            disabled={rotating}
+            title="Повернуть на 90°"
+            style={{ right: "44px" }}
+          >
+            <RotateCw size={16} className={rotating ? styles.spin : ""} />
+          </button>
+
           <button
             type="button"
             className={styles.removeBtn}
-            onClick={handleRemove}
-            aria-label="Удалить"
+            onClick={() => onChange("")}
+            title="Удалить"
           >
             <X size={16} />
           </button>

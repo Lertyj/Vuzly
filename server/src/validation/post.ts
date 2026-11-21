@@ -3,7 +3,7 @@ import { z } from "zod";
 const basePostSchema = z.object({
   title: z.string().trim().min(3).max(120),
   description: z.string().trim().min(5).max(2000),
-  category: z.enum(["job", "food", "fun", "teammate", "general"]),
+  category: z.enum(["job", "food", "fun", "teammate", "general", "services"]),
   price: z.number().nonnegative().optional(),
   salaryMin: z.number().nonnegative().optional(),
   salaryMax: z.number().nonnegative().optional(),

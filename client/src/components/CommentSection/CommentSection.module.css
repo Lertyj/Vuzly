@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  flex: 1; /* <-- ДОБАВИЛИ: растягиваем на всю высоту */
+  flex: 1;
 }
 
 .title {
@@ -12,15 +12,22 @@
   margin: 0 0 20px;
   color: var(--text-primary);
 }
+
 .list {
   display: flex;
   flex-direction: column;
   flex: 1;
+  padding-bottom: 100px; /* Место под фиксированную форму ввода */
 }
+
+/* =========================================
+   БАЗОВЫЕ СТИЛИ КОММЕНТАРИЕВ
+   ========================================= */
 .item {
   display: flex;
   gap: 12px;
   position: relative;
+  width: 100%;
 }
 
 .avatarCol {
@@ -45,6 +52,7 @@
   overflow: hidden;
   text-decoration: none;
   z-index: 2;
+  flex-shrink: 0; /* Запрещаем сжимать */
 }
 
 .avatar img {
@@ -53,33 +61,24 @@
   object-fit: cover;
 }
 
-.threadLine {
-  width: 2px;
-  background: var(--border-dark);
-  flex-grow: 1;
-  margin-top: 8px;
-  margin-bottom: 8px;
-  border-radius: 2px;
-}
-
-.item:last-child .threadLine {
-  display: none;
-}
-
 .contentCol {
   flex: 1;
   min-width: 0;
   padding-bottom: 20px;
 }
 
+/* =========================================
+   ШАПКА И ТЕКСТ КОММЕНТАРИЯ
+   ========================================= */
+/* Шапка (ник, время, меню) */
 .head {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 2px;
-  flex-wrap: wrap;
+  margin-bottom: 4px;
+  /* Убедимся, что элементы не переносятся, если не влезают */
+  flex-wrap: nowrap;
 }
-
 .username {
   font-size: 15px;
   font-weight: 700;
@@ -89,6 +88,7 @@
 .username:hover {
   text-decoration: underline;
 }
+
 .time {
   font-size: 14px;
   color: var(--text-tertiary);
@@ -100,8 +100,12 @@
   color: var(--text-primary);
   margin: 0 0 12px;
   word-break: break-word;
+  white-space: pre-wrap;
+  width: 100%; /* Растягиваем текст на всю ширину */
 }
-
+/* =========================================
+   КНОПКИ ДЕЙСТВИЙ
+   ========================================= */
 .actions {
   display: flex;
   align-items: center;
@@ -135,9 +139,13 @@
   color: var(--danger);
 }
 
+/* =========================================
+   МЕНЮ (ТРИ ТОЧКИ)
+   ========================================= */
 .menuWrap {
   position: relative;
-  margin-left: auto;
+  margin-left: auto; /* <--- ВОТ ЭТО ПРИЖИМАЕТ ТРОЕТОЧИЕ К ПРАВОМУ КРАЮ */
+  flex-shrink: 0; /* Запрещаем сжимать кнопку меню */
 }
 .moreBtn {
   background: transparent;
@@ -192,6 +200,9 @@
   background: var(--danger-bg);
 }
 
+/* =========================================
+   РЕДАКТИРОВАНИЕ
+   ========================================= */
 .editBox {
   margin: 8px 0 12px;
   display: flex;
@@ -237,16 +248,87 @@
   cursor: pointer;
 }
 
+/* =========================================
+   ЛИНИИ ВЕТОК (THREADS STYLE)
+   ========================================= */
+.threadWrapper {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color); /* Горизонтальная линия между тредами */
+}
+.threadWrapper:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+.threadLine {
+  width: 2px;
+  background: var(--border-color);
+  flex-grow: 1; /* Занимает всё свободное место до конца контейнера */
+  margin-top: 4px;
+  margin-bottom: 4px;
+  border-radius: 2px;
+}
+/* Контейнер с ответами */
+.repliesContainer {
+  display: flex;
+  flex-direction: column;
+  margin-left: 52px; /* Сдвиг вправо, чтобы аватарки ответов были под родителем */
+}
+
+/* Отдельный ответ */
+.replyItem {
+  display: flex;
+  position: relative;
+}
+.replyItem:last-child {
+  margin-bottom: 0;
+}
+
+/* ЗАКРУГЛЕННАЯ ЛИНИЯ от родителя к первому ответу */
+.replyItem:first-child::before {
+  content: "";
+  position: absolute;
+  left: -33px; /* Центр родительской аватарки */
+  top: -4px;
+  width: 52px; /* Доходим до центра аватарки ответа */
+  height: 24px;
+  border-left: 2px solid var(--border-color);
+  border-bottom: 2px solid var(--border-color);
+  border-bottom-left-radius: 20px;
+  z-index: 1;
+}
+
+/* ВЕРТИКАЛЬНАЯ ЛИНИЯ между ответами */
+.replyItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 20px; /* Ровно центр аватарки */
+  top: 40px; /* От низа текущей аватарки */
+  bottom: -36px; /* До центра следующей */
+  width: 2px;
+  background: var(--border-color);
+  z-index: 1;
+}
+
+/* =========================================
+   ФОРМА ВВОДА (ФИКСИРОВАННАЯ)
+   ========================================= */
 .formWrapper {
-  position: sticky;
+  position: sticky; /* Вместо fixed */
   bottom: 0;
   background: var(--bg-body);
   padding: 12px 0 20px;
   border-top: 1px solid var(--border-color);
   z-index: 10;
+  margin-top: auto;
 }
 
 .form {
+  display: flex;
+  flex-direction: column;
+}
+
+.formRow {
   display: flex;
   gap: 12px;
   align-items: flex-end;
@@ -267,7 +349,6 @@
   color: var(--text-primary);
   transition: border-color var(--transition-fast);
 }
-
 .input:focus {
   border-color: var(--accent);
 }
@@ -290,6 +371,48 @@
   background: var(--bg-active);
   color: var(--text-tertiary);
   cursor: default;
+}
+
+/* =========================================
+   ПЛАШКА ОТВЕТА И ПУСТЫЕ СОСТОЯНИЯ
+   ========================================= */
+.replyPreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+  border-left: 3px solid var(--accent);
+}
+
+.replyPreviewContent {
+  overflow: hidden;
+}
+
+.replyPreviewName {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.replyPreviewText {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 250px;
+}
+
+.closeReplyBtn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
 }
 
 .empty {
@@ -315,14 +438,21 @@
 /* =========================================
    АДАПТИВ ДЛЯ МОБИЛОК
    ========================================= */
+@media (max-width: 768px) {
+  .formWrapper {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}
 @media (max-width: 480px) {
-  .item {
-    gap: 8px; /* Меньше отступ между аватаркой и текстом комментария */
+  .item,
+  .replyItem {
+    flex: 1;
+    gap: 8px;
   }
 
   .avatarCol {
     width: 32px;
-  } /* Колонка с аватаркой тоньше */
+  }
 
   .avatar {
     width: 32px;
@@ -330,18 +460,33 @@
     font-size: 12px;
   }
 
+  /* Пересчитываем отступы для маленьких аватарок */
+  .repliesContainer {
+    margin-left: 40px; /* 32px аватарка + 8px отступ */
+  }
+
+  .replyItem:first-child::before {
+    left: -25px; /* Центр родительской аватарки (40 - 16) */
+    width: 40px;
+    height: 20px;
+    border-bottom-left-radius: 16px;
+  }
+
+  .replyItem:not(:last-child)::after {
+    left: 16px; /* Центр маленькой аватарки */
+    top: 32px;
+    bottom: -28px;
+  }
+
   .contentCol {
-    padding-bottom: 16px; /* Меньше отступ снизу */
+    flex: 1;
+    min-width: 0; /* Важно: разрешает блоку сжиматься, если текст слишком длинный */
+    width: 100%; /* <--- ВОТ ЭТО РАСТЯГИВАЕТ КОЛОНКУ НА ВСЮ ШИРИНУ */
+    padding-bottom: 20px;
   }
 
   .actions {
-    gap: 12px; /* Иконки лайка и ответа ближе друг к другу */
-  }
-
-  .formWrapper {
-    padding-bottom: calc(
-      16px + env(safe-area-inset-bottom)
-    ); /* Учитываем полоску iPhone */
+    gap: 12px;
   }
 
   .input {

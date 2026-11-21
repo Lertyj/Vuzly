@@ -28,6 +28,7 @@ const serializeUser = (user: any, currentUserId?: string) => {
     isFollowing: currentUserId ? followers.includes(currentUserId) : false,
     isMe: currentUserId ? currentUserId === user._id.toString() : false,
     isVerifiedBadge: user.isVerifiedBadge || false, // <--- ВОТ ЭТА СТРОКА
+    subscriptionTier: user.subscriptionTier || "none",
     bio: user.bio || "",
   };
 };

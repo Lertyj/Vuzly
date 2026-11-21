@@ -284,7 +284,23 @@ const Home: React.FC = () => {
         </div>
       )}
 
-      {!loading && posts.map((post) => <PostCard key={post._id} post={post} />)}
+      {!loading &&
+        posts.map((post) => (
+          <PostCard
+            key={post._id}
+            post={post}
+            onUpdate={(updatedPost) => {
+              setPosts((prevPosts) =>
+                prevPosts.map((p) =>
+                  p._id === updatedPost._id ? updatedPost : p,
+                ),
+              );
+            }}
+            onDelete={(id) =>
+              setPosts((prev) => prev.filter((p) => p._id !== id))
+            }
+          />
+        ))}
 
       {!loading && hasMore && (
         <button

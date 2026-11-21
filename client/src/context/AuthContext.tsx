@@ -28,6 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     let isMounted = true;
 
+    // Функция с логикой повторных попыток
     const fetchUser = async (retries = 3) => {
       try {
         const user = await authApi.getMe();
@@ -35,19 +36,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       } catch (err: any) {
         if (!isMounted) return;
 
-        // Если сервер вернул 401, значит куки реально нет или она протухла
+        // Если сервер вернул 401 (токен протух) — сбрасываем сессию
         if (err.response?.status === 401) {
           setUser(null);
         }
-        // Если ошибка сети или сервер спит (5xx), пробуем еще раз
+        // Если это сетевая ошибка (сервер спит) или 502/504 — пробуем еще раз
         else if (retries > 0) {
-          console.log(
-            `Сервер просыпается (осталось попыток: ${retries})... Ждем 4 секунды.`,
+          console.warn(
+            `Сервер не отвечает. Повторная попытка через 15 сек. (Осталось: ${retries})`,
           );
-          setTimeout(() => fetchUser(retries - 1), 4000);
-          return; // Не отключаем loading, чтобы MainLayout показывал "Загрузку"
+          setTimeout(() => fetchUser(retries - 1), 50000);
+          return; // Не отключаем загрузку, чтобы лоадер крутился дальше
         } else {
-          setUser(null); // Если 3 попытки не помогли
+          setUser(null); // Все 3 попытки провалились
         }
       } finally {
         if (isMounted && retries === 3) setLoading(false);

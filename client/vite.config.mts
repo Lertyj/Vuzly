@@ -14,7 +14,8 @@ export default defineConfig({
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.ts",
-      registerType: "autoUpdate", // Автоматически обновлять приложение при выходе новой версии
+      registerType: "prompt", // Автоматически обновлять приложение при выходе новой версии
+
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
       manifest: {
         name: "Vuzly",

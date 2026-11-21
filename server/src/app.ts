@@ -18,7 +18,7 @@ import { sanitizeMiddleware } from "./middleware/sanitize";
 import hpp from "hpp"; // <-- Добавили
 import pushRouter from "./routes/push";
 import roommateRouter from "./routes/roommate"; // <-- ИМПОРТ
-
+import pingRouter from "./routes/ping";
 const app = express();
 app.set("trust proxy", 1);
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
@@ -62,5 +62,6 @@ app.use("/api/admin", adminRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/push", pushRouter);
 app.use("/api/roommate", roommateRouter); // <-- ПОДКЛЮЧЕНИЕ
+app.use("/api/ping", pingRouter);
 Sentry.setupExpressErrorHandler(app);
 export default app;

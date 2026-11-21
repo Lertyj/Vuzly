@@ -716,6 +716,7 @@ router.get(
 );
 
 // POST /api/posts/:id/comments
+// POST /api/posts/:id/comments
 router.post(
   "/:id/comments",
   requireAuth,
@@ -726,11 +727,29 @@ router.post(
       const post = await Post.findById(postId);
       if (!post) return res.status(404).json({ message: "Пост не найден" });
 
+      const { text, parentId } = req.body; // Достаем parentId
+
+      let finalParentId = null;
+
+      // Если это ответ, проверяем: на корневой отвечают или на вложенный?
+      if (parentId) {
+        const parentComment = await Comment.findById(parentId);
+        if (parentComment) {
+          // Если у родителя уже есть parentId, значит это ответ на вложенный.
+          // Берем корень этой ветки (тот, у кого parentId === null)
+          finalParentId = parentComment.parentId
+            ? parentComment.parentId
+            : parentComment._id;
+        }
+      }
+
       const comment = await Comment.create({
         post: post._id,
         author: req.user!._id,
-        text: req.body.text,
+        text: text,
+        parentId: finalParentId, // <-- СОХРАНЯЕМ КОРНЕВОЙ ID
       });
+
       await Post.findByIdAndUpdate(post._id, { $inc: { commentsCount: 1 } });
       await createNotification({
         recipient: post.author,
@@ -738,11 +757,7 @@ router.post(
         type: "comment",
         post: post._id,
       });
-      await sendPushNotification(post.author.toString(), {
-        title: "Новый комментарий!",
-        body: `Кто-то оставил комментарий под твоим постом «${post.title}»`,
-        url: `/post/${post._id}`,
-      });
+
       const populated = await comment.populate(
         "author",
         "name username avatarUrl isVerifiedBadge",
@@ -750,16 +765,17 @@ router.post(
       invalidateCommentsCache(post._id.toString());
       invalidatePostsCache();
 
-      res.status(201).json({
-        ...populated.toObject(),
-        isMine: true,
-        likesCount: 0,
-        isLiked: false,
-      });
+      res
+        .status(201)
+        .json({
+          ...populated.toObject(),
+          isMine: true,
+          likesCount: 0,
+          isLiked: false,
+        });
     } catch (err) {
       res.status(400).json({ message: (err as Error).message });
     }
   },
 );
-
 export default router;

@@ -172,3 +172,16 @@
     gap: 0; /* Убираем лишний отступ, так как у .field уже есть margin-bottom */
   }
 }
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  text-align: left;
+}
+
+/* Убираем центрирование текста в вебките */
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}

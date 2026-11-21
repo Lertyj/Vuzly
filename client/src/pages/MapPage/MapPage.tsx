@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { YMaps, Map, Placemark } from "@mr-igorinni/react-yandex-maps-fork";
 import api from "../../api/axios";
@@ -6,24 +6,22 @@ import { Post } from "../../api/posts";
 import { X, MapPin } from "lucide-react";
 import styles from "./MapPage.module.css";
 
+// Функция для создания SVG-маркера (как капля, но с иконкой внутри)
+const createCustomMarker = (color: string) => {
+  // Используем SVG-строку. Цвет передается динамически.
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">
+      <path d="M20 0C8.954 0 0 8.954 0 20c0 11.046 20 28 20 28s20-16.954 20-28C40 8.954 31.046 0 20 0z" fill="${color}"/>
+      <circle cx="20" cy="18" r="8" fill="#ffffff" />
+    </svg>
+  `;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+
 const MapPage = () => {
   const [posts, setPosts] = useState<Post[]>([]);
-  const [ymapsReady, setYmapsReady] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<Post[] | null>(null);
   const navigate = useNavigate();
-
-  // Ссылка на инстанс карты
-  const mapRef = useRef<any>(null);
-
-  useEffect(() => {
-    const checkYmaps = setInterval(() => {
-      if ((window as any).ymaps) {
-        setYmapsReady(true);
-        clearInterval(checkYmaps);
-      }
-    }, 100);
-    return () => clearInterval(checkYmaps);
-  }, []);
 
   useEffect(() => {
     api
@@ -37,55 +35,59 @@ const MapPage = () => {
       .catch(console.error);
   }, []);
 
-  // ФИКС КАРТЫ: когда модалка закрывается, "будим" карту
-  useEffect(() => {
-    if (!selectedGroup && mapRef.current) {
-      setTimeout(() => {
-        if (mapRef.current) {
-          mapRef.current.container.fitToViewport();
-        }
-      }, 100);
+  // Группируем посты по координатам
+  const groupedPosts: Record<string, Post[]> = {};
+  posts.forEach((post) => {
+    if (post.location) {
+      const key = `${post.location.lat},${post.location.lng}`;
+      if (!groupedPosts[key]) groupedPosts[key] = [];
+      groupedPosts[key].push(post);
     }
-  }, [selectedGroup]);
+  });
 
-  const groupedPosts = useMemo(() => {
-    const groups: Record<string, Post[]> = {};
-    posts.forEach((post) => {
-      if (post.location) {
-        const key = `${post.location.lat},${post.location.lng}`;
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(post);
-      }
-    });
-    return Object.values(groups);
-  }, [posts]);
+  // Определяем цвет в зависимости от категории
+  const getMarkerColor = (category: string) => {
+    switch (category) {
+      case "job":
+        return "#9333ea"; // Фиолетовый
+      case "food":
+        return "#ff6000"; // Оранжевый
+      case "fun":
+        return "#32ba90"; // Зеленый
+      case "services":
+        return "#3b82f6"; // Синий
+      default:
+        return "#52525b"; // Серый
+    }
+  };
 
   return (
     <div className={styles.page}>
       <YMaps query={{ apikey: import.meta.env.VITE_YANDEX_MAPS_API_KEY }}>
         <Map
-          instanceRef={(map) => (mapRef.current = map)} // <-- Ссылка на карту
           defaultState={{ center: [53.9006, 27.559], zoom: 11 }}
           width="100%"
           height="100%"
         >
-          {groupedPosts.map((group) => {
-            const firstPost = group[0];
-            const location = firstPost.location!;
+          {Object.entries(groupedPosts).map(([key, group]) => {
+            const location = group[0].location!;
+            const mainCategory = group[0].category;
+            const markerColor = getMarkerColor(mainCategory);
 
             return (
               <Placemark
-                key={`${location.lat},${location.lng}`}
+                key={key}
                 geometry={[location.lat, location.lng]}
                 properties={{
                   hintContent: `Постов здесь: ${group.length}`,
                 }}
                 options={{
                   hasBalloon: false,
-                  hasHint: true,
-                  iconColor: "#32ba90",
+                  iconLayout: "default#image", // Используем кастомную картинку
+                  iconImageHref: createCustomMarker(markerColor), // Наш SVG
+                  iconImageSize: [32, 38], // Размер картинки
+                  iconImageOffset: [-16, -38], // Смещение, чтобы острие капли указывало на точку
                 }}
-                modules={["geoObject.addon.hint"]}
                 onClick={() => setSelectedGroup(group)}
               />
             );
@@ -93,7 +95,7 @@ const MapPage = () => {
         </Map>
       </YMaps>
 
-      {/* МОДАЛКА */}
+      {/* МОДАЛКА С ПОСТАМИ (осталась без изменений) */}
       {selectedGroup && (
         <div
           className={styles.modalOverlay}

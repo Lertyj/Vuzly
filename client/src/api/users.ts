@@ -13,6 +13,7 @@ export interface PublicUser {
   isMe: boolean;
   username: string;
   bio?: string;
+  subscriptionTier?: "none" | "plus";
   isVerifiedBadge?: boolean;
   role?:
     | "user"

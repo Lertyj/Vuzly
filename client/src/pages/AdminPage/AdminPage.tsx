@@ -29,7 +29,23 @@ const AdminPage = () => {
   useEffect(() => {
     fetchData();
   }, [activeTab]);
-
+  const handleSubscriptionChange = async (userId: string, newTier: string) => {
+    try {
+      const { data } = await api.patch(`/admin/users/${userId}/subscription`, {
+        subscriptionTier: newTier,
+      });
+      // Обновляем стейт на основе ответа от сервера
+      setUsers(
+        users.map((u) =>
+          u._id === userId
+            ? { ...u, subscriptionTier: data.subscriptionTier }
+            : u,
+        ),
+      );
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Ошибка при смене подписки");
+    }
+  };
   const handleRoleChange = async (userId: string, newRole: string) => {
     try {
       await api.patch(`/admin/users/${userId}/role`, { role: newRole });
@@ -134,6 +150,30 @@ const AdminPage = () => {
                   <BadgeCheck size={16} />
                   {u.isVerifiedBadge ? "Проверен" : "Проверить"}
                 </button>
+                <select
+                  value={u.subscriptionTier || "none"}
+                  onChange={(e) =>
+                    handleSubscriptionChange(u._id, e.target.value)
+                  }
+                  className={styles.roleSelect}
+                  style={{
+                    background:
+                      u.subscriptionTier === "plus"
+                        ? "var(--tertiary)"
+                        : "var(--bg-body)",
+                    color:
+                      u.subscriptionTier === "plus"
+                        ? "#fff"
+                        : "var(--text-primary)",
+                    borderColor:
+                      u.subscriptionTier === "plus"
+                        ? "var(--tertiary)"
+                        : "var(--border-dark)",
+                  }}
+                >
+                  <option value="none">Нет подписки</option>
+                  <option value="plus">Plus</option>
+                </select>
 
                 <select
                   value={u.role}

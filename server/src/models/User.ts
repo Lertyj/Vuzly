@@ -21,6 +21,7 @@ export interface IUser extends Document {
   savedPosts: Types.ObjectId[];
   role: UserRole;
   bio?: string;
+  subscriptionTier: "none" | "plus";
 }
 
 const UserSchema: Schema = new Schema(
@@ -33,6 +34,11 @@ const UserSchema: Schema = new Schema(
       lowercase: true,
       trim: true,
     },
+    subscriptionTier: {
+      type: String,
+      enum: ["none", "plus"],
+      default: "none",
+    }, // <-- ДОБАВИЛИ
     email: {
       type: String,
       required: true,

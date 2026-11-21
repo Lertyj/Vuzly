@@ -36,6 +36,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
   const [serviceType, setServiceType] = useState<"provide" | "need">(
     post.serviceType || "provide",
   );
+
   const [imageUrls, setImageUrls] = useState<string[]>(post.imageUrls || []);
 
   const [tags, setTags] = useState(post.tags?.join(", ") || "");
@@ -59,6 +60,7 @@ const EditPostModal: React.FC<Props> = ({ post, onClose, onSaved }) => {
         title: title.trim(),
         description: description.trim(),
         category,
+        imageUrl: imageUrls[0] || "",
         imageUrls: imageUrls,
         tags: tags
           .split(",")

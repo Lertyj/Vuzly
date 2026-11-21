@@ -48,7 +48,9 @@ router.get(
   async (req: Request, res: Response) => {
     try {
       const users = await User.find()
-        .select("name username email role avatarUrl createdAt isVerifiedBadge")
+        .select(
+          "name username email role avatarUrl createdAt subscriptionTier  isVerifiedBadge",
+        )
         .sort({ createdAt: -1 })
         .lean();
       res.json(users);
@@ -72,6 +74,35 @@ router.patch(
       await targetUser.save();
 
       res.json({ isVerifiedBadge: targetUser.isVerifiedBadge });
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
+  },
+);
+// PATCH /api/admin/users/:id/subscription
+// PATCH /api/admin/users/:id/subscription
+router.patch(
+  "/users/:id/subscription",
+  requireAuth,
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const { subscriptionTier } = req.body;
+
+      if (!["none", "plus"].includes(subscriptionTier)) {
+        return res.status(400).json({ message: "Неверный тип подписки" });
+      }
+
+      const user = await User.findByIdAndUpdate(
+        req.params.id,
+        { subscriptionTier },
+        { new: true }, // <-- Возвращает обновленный документ
+      );
+
+      if (!user)
+        return res.status(404).json({ message: "Пользователь не найден" });
+
+      res.json({ subscriptionTier: user.subscriptionTier });
     } catch (err) {
       res.status(500).json({ message: (err as Error).message });
     }

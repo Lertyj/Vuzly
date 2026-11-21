@@ -15,6 +15,7 @@ export interface Comment {
   author: CommentAuthor;
   text: string;
   isMine?: boolean;
+  parentId?: string | null;
   createdAt: string;
   likesCount: number; // <-- Добавили
   isLiked?: boolean; // <-- Добавили
@@ -28,8 +29,12 @@ export const getComments = async (postId: string): Promise<Comment[]> => {
 export const createComment = async (
   postId: string,
   text: string,
+  parentId?: string | null, // <-- ДОБАВИЛИ
 ): Promise<Comment> => {
-  const { data } = await api.post(`/posts/${postId}/comments`, { text });
+  const { data } = await api.post(`/posts/${postId}/comments`, {
+    text,
+    parentId,
+  });
   return data;
 };
 
