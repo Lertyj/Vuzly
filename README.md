@@ -1,4 +1,3 @@
-```markdown
 # Vuzly — Student Ecosystem & Housing Platform
 
 A full-stack single-page application (SPA) built for university students to find housing, match with roommates, chat in real time, and receive live notifications and web push updates.
@@ -67,7 +66,6 @@ Vuzly/
 │       ├── server.ts
 │       └── socket.ts
 └── README.md
-
 ```
 
 ---
@@ -75,18 +73,16 @@ Vuzly/
 ## Getting Started Locally
 
 ### Prerequisites
-
-* **Node.js** (v18+)
-* **npm**
-* **MongoDB** database (e.g., MongoDB Atlas)
-* **Cloudinary** account
+- **Node.js** (v18+)
+- **npm**
+- **MongoDB** database (e.g., MongoDB Atlas)
+- **Cloudinary** account
 
 ### 1. Clone the Repository
 
 ```bash
 git clone [https://github.com/Lertyj/Vuzly.git](https://github.com/Lertyj/Vuzly.git)
 cd Vuzly
-
 ```
 
 ### 2. Backend Setup
@@ -94,7 +90,6 @@ cd Vuzly
 ```bash
 cd server
 npm install
-
 ```
 
 Create a `.env` file inside `server/` with your environment variables:
@@ -107,14 +102,12 @@ CLIENT_URL=http://localhost:5173
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
-
 ```
 
 Run the backend in development mode:
 
 ```bash
 npm run dev
-
 ```
 
 ### 3. Frontend Setup
@@ -124,40 +117,32 @@ Open a new terminal window:
 ```bash
 cd client
 npm install
-
 ```
 
 Create a `.env` file inside `client/`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
-
 ```
 
 Run the frontend development server:
 
 ```bash
 npm run dev
-
 ```
 
 ---
 
 ## Deployment
 
-* **Frontend:** Hosted on **Netlify** ([vuzly.netlify.app](https://www.google.com/url?sa=E&source=gmail&q=https://vuzly.netlify.app))
-* **Backend & WebSockets:** Hosted on **Render** with production environment variables and CORS/cookie configuration aligned with the client origin.
+- **Frontend:** Hosted on **Netlify** ([vuzly.netlify.app](https://vuzly.netlify.app))
+- **Backend & WebSockets:** Hosted on **Render** with production environment variables and CORS/cookie configuration aligned with the client origin.
 
 ---
 
 ## Author
 
 **Aliaksei Khudzik**
-
-* GitHub: [@Lertyj](https://github.com/Lertyj)
-* Telegram: [@lertyjj](https://www.google.com/search?q=https://t.me/lertyjj)
-* Email: alexeywebdevelop@gmail.com
-
-```
-
-```
+- GitHub: [@Lertyj](https://github.com/Lertyj)
+- Telegram: [@lertyjj](https://t.me/lertyjj)
+- Email: alexeywebdevelop@gmail.com
